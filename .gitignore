@@ -1,0 +1,37 @@
+# macOS
+.DS_Store
+*.swp
+
+# Xcode
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+*.xcodeproj/project.xcworkspace/
+
+# Swift / SPM
+.build/
+.swiftpm/
+Package.resolved
+
+# Render-core
+render-core/node_modules/
+render-core/dist/
+render-core/.vite/
+
+# Bun / Node
+bun.lock
+node_modules/
+.env
+.env.local
+
+# Probe artifacts
+probe/output/
+
+# Marketing drafts
+marketing/_drafts/
+
+# Logs
+*.log
