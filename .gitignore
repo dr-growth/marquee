@@ -20,6 +20,10 @@ Package.resolved
 render-core/node_modules/
 render-core/dist/
 render-core/.vite/
+render-core/tsconfig.tsbuildinfo
+
+# Symlinks recreated per-machine
+Marquee/Sources/Marquee/Resources/render-core-dist
 
 # Bun / Node
 bun.lock

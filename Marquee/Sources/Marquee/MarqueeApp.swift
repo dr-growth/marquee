@@ -3,11 +3,16 @@ import AppKit
 // Marquee — macOS live wallpaper + lock-screen + screensaver micro-app.
 // Entry point. Sets up the application delegate, suppresses Dock icon, kicks off subsystems.
 
-let app = NSApplication.shared
-let delegate = AppDelegate()
-app.delegate = delegate
-app.setActivationPolicy(.accessory) // No Dock icon (also enforced via Info.plist LSUIElement=YES once bundled)
-app.run()
+@main
+struct MarqueeMain {
+    static func main() {
+        let app = NSApplication.shared
+        let delegate = AppDelegate()
+        app.delegate = delegate
+        app.setActivationPolicy(.accessory) // No Dock icon (also enforced via Info.plist LSUIElement=YES once bundled)
+        app.run()
+    }
+}
 
 // MARK: - AppDelegate
 

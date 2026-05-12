@@ -11,6 +11,7 @@ let package = Package(
         .executableTarget(
             name: "Marquee",
             path: "Sources/Marquee",
+            exclude: ["Info.plist"],
             resources: [
                 .copy("Resources")
             ]
