@@ -22,8 +22,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var menubarController: MenubarController?
     private var screenObserver: ScreenObserver?
     private var activity: NSObjectProtocol?
+    private var originalWallpapers: [CGDirectDisplayID: URL] = [:]
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // Snapshot the user's current wallpaper per screen so we can restore on quit (ISC 17).
+        captureOriginalWallpapers()
+
         // App Nap mitigation: keep the process active so WKWebView animations don't get throttled.
         activity = ProcessInfo.processInfo.beginActivity(
             options: [.userInitiated, .idleSystemSleepDisabled],
@@ -52,5 +56,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         snapshotManager?.stop()
         wallpaperController?.removeAll()
+        restoreOriginalWallpapers()
+    }
+
+    private func captureOriginalWallpapers() {
+        for screen in NSScreen.screens {
+            guard
+                let id = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID,
+                let url = NSWorkspace.shared.desktopImageURL(for: screen)
+            else { continue }
+            originalWallpapers[id] = url
+        }
+    }
+
+    private func restoreOriginalWallpapers() {
+        for screen in NSScreen.screens {
+            guard
+                let id = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID,
+                let url = originalWallpapers[id]
+            else { continue }
+            try? NSWorkspace.shared.setDesktopImageURL(url, for: screen, options: [:])
+        }
     }
 }
