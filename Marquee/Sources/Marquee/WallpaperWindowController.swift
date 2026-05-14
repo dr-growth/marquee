@@ -39,10 +39,20 @@ final class WallpaperWindowController: NSObject {
             entries[id]?.window.orderOut(nil)
             entries.removeValue(forKey: id)
         }
-        // Add windows for new screens.
+        // Add windows for new screens and resync frames for existing ones.
+        // A screen rearrange (laptop opens with external connected, resolution change,
+        // Space switch on multi-display) preserves displayID but mutates NSScreen.frame.
+        // Without this resync the window keeps its old frame and the WKWebView reflows
+        // to a stale viewport, briefly rendering at the wrong scale.
         for screen in NSScreen.screens {
-            guard let id = screen.displayID, entries[id] == nil else { continue }
-            entries[id] = makeEntry(for: screen)
+            guard let id = screen.displayID else { continue }
+            if let entry = entries[id] {
+                if entry.window.frame != screen.frame {
+                    entry.window.setFrame(screen.frame, display: true, animate: false)
+                }
+            } else {
+                entries[id] = makeEntry(for: screen)
+            }
         }
     }
 
@@ -87,13 +97,18 @@ final class WallpaperWindowController: NSObject {
     }
 
     private func loadHTML(into webView: WKWebView) {
-        // Render-core bundle is copied into the app's Resources/render-core-dist directory at build time.
-        guard let htmlURL = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "render-core-dist") else {
-            // Dev fallback: try a hard-coded path during scaffolding.
-            let devPath = "\(FileManager.default.currentDirectoryPath)/../render-core/dist/index.html"
-            let url = URL(fileURLWithPath: devPath)
-            let dir = url.deletingLastPathComponent()
-            webView.loadFileURL(url, allowingReadAccessTo: dir)
+        // Render-core bundle is copied into Resources/render-core-dist at build time
+        // by `bun run build` (vite build + sync). SPM exposes it via Bundle.module.
+        let candidateBundles: [Bundle] = [.module, .main]
+        var foundURL: URL?
+        for bundle in candidateBundles {
+            if let u = bundle.url(forResource: "index", withExtension: "html", subdirectory: "render-core-dist") {
+                foundURL = u
+                break
+            }
+        }
+        guard let htmlURL = foundURL else {
+            NSLog("Marquee: render-core-dist/index.html not found in any bundle. Run `cd render-core && bun run build`.")
             return
         }
         let resourceDir = htmlURL.deletingLastPathComponent()

@@ -5,6 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Marquee</title>
     <style>
+      @font-face {
+        font-family: "Geist Mono";
+        src: url("./fonts/GeistMono-Variable.woff2") format("woff2-variations");
+        font-weight: 100 900;
+        font-style: normal;
+        font-display: block;
+      }
       html, body, #root {
         margin: 0;
         padding: 0;
@@ -13,6 +20,7 @@
         overflow: hidden;
         -webkit-user-select: none;
         cursor: none;
+        font-family: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
       }
     </style>
   </head>

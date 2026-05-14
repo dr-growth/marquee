@@ -1,20 +1,18 @@
-import { useEffect, useState } from "react";
-import { Marquee } from "./components/Marquee";
-import { FillerRows } from "./components/FillerRows";
-import { subscribeToText, readInitialText } from "./lib/textBus";
+import { ClockBoard } from "./clock/ClockBoard";
 
+// v0.1: clock-only mode.
+// Future: read ?text= URL param to override clock with custom text mode.
 export function App() {
-  const [text, setText] = useState<string>(() => readInitialText());
-
-  useEffect(() => {
-    const unsub = subscribeToText(setText);
-    return unsub;
-  }, []);
-
   return (
-    <div className="h-screen w-screen bg-black overflow-hidden relative flex items-center justify-center">
-      <FillerRows />
-      <Marquee text={text} />
+    <div
+      style={{
+        position: "fixed",
+        inset: 0,
+        background: "#000",
+        overflow: "hidden",
+      }}
+    >
+      <ClockBoard />
     </div>
   );
 }

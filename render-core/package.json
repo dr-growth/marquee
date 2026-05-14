@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && bun run sync",
+    "sync": "rm -rf ../Marquee/Sources/Marquee/Resources/render-core-dist && cp -R dist ../Marquee/Sources/Marquee/Resources/render-core-dist",
     "preview": "vite preview"
   },
   "dependencies": {
