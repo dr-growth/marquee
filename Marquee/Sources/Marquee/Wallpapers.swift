@@ -34,11 +34,41 @@ final class Wallpapers {
         watchdog = timer
     }
 
+    /// Longest a burst of triggers can hold back the first pass. A MacBook display posts screen
+    /// parameter changes at its refresh rate (about 120 a second) while its brightness ramps after
+    /// the lid opens, for up to 6 s. Waiting for quiet left the built-in screen blank that long.
+    static let maxFirstPassWait: TimeInterval = 0.5
+
+    private var burstStart: Date?
+    private var repeatedTriggers = 0
+    private var lastReason: String?
+
     func requestReconcile(_ reason: String) {
-        log.notice("trigger: \(reason, privacy: .public)")
+        let now = Date()
+        if reason == lastReason, burstStart != nil {
+            repeatedTriggers += 1
+        } else {
+            log.notice("trigger: \(reason, privacy: .public)")
+            lastReason = reason
+        }
+        let start = burstStart ?? now
+        burstStart = start
+        let firstDelay = max(0, min(Self.settleDelays[0], start.timeIntervalSince(now) + Self.maxFirstPassWait))
+        let delays = [firstDelay] + Self.settleDelays.dropFirst()
         passes.forEach { $0.cancel() }
-        passes = Self.settleDelays.enumerated().map { index, delay in
-            let item = DispatchWorkItem { [weak self] in self?.reconcile(reason: reason, pass: index + 1) }
+        passes = delays.enumerated().map { index, delay in
+            let item = DispatchWorkItem { [weak self] in
+                guard let self else { return }
+                if index == 0 {
+                    if self.repeatedTriggers > 0 {
+                        self.log.notice("trigger: \(reason, privacy: .public) repeated \(self.repeatedTriggers) more times")
+                    }
+                    self.burstStart = nil
+                    self.repeatedTriggers = 0
+                    self.lastReason = nil
+                }
+                self.reconcile(reason: reason, pass: index + 1)
+            }
             DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: item)
             return item
         }
