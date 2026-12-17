@@ -112,7 +112,7 @@ html[data-mode="screensaver"],
 .dot {
   position: absolute;
   border-radius: 50%;
-  background: var(--dim);
+  background: var(--dot-dim);
   transform: translate(-50%, -50%);
   transition:
     background-color 700ms var(--ease),

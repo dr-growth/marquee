@@ -59,6 +59,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         statusItem.menu = menu
     }
 
+    /// Opening Marquee again (Finder, Spotlight, the Dock) while it runs opens Settings. The menu
+    /// bar icon is easy to lose in a full menu bar; this is the way back in.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        settingsWindow.show()
+        return false
+    }
+
     func menuNeedsUpdate(_ menu: NSMenu) {
         store.syncSaverFile()
         menu.removeAllItems()

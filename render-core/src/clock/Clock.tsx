@@ -37,6 +37,9 @@ export function Clock({ settings, now, region }: ClockProps) {
     "--dim": dim,
     "--bg": bg,
     "--glow": glowShadow(litColor, settings.glow),
+    // Unlit dots get more ink than unlit letters: a dot is tiny, so at the letters' alpha it
+    // vanishes and one lit dot reads as a stray light instead of "one of four".
+    "--dot-dim": withAlpha(litColor, 0.2),
     "--dot-glow": settings.glow > 0 && layout ? `0 0 ${layout.dotSize * 1.6}px ${withAlpha(litColor, 0.8 * settings.glow)}` : "none",
   } as CSSProperties;
 
