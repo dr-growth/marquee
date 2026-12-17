@@ -113,6 +113,29 @@ try {
     await s.close();
   }
 
+  // Mouse and idle behaviour in a plain browser.
+  {
+    const s = await open("gestures", { viewport: SCREENS.laptop });
+    await s.page.mouse.move(700, 500);
+    await s.page.clock.runFor(3_500);
+    check((await s.page.$('.browser[data-cursor="hidden"]')) !== null, "gestures: cursor still shown after 3 s still");
+    await s.page.mouse.dblclick(700, 500);
+    await s.page.clock.runFor(500);
+    await s.page.waitForTimeout(400); // fullscreen applies on a real rendering step
+    check(await s.page.evaluate(() => document.fullscreenElement !== null), "gestures: double click did not enter fullscreen");
+    check((await s.page.$(".panel")) === null, "gestures: double click also opened the panel");
+    await s.page.mouse.dblclick(700, 500);
+    await s.page.clock.runFor(500);
+    await s.page.waitForTimeout(400);
+    check(await s.page.evaluate(() => document.fullscreenElement === null), "gestures: second double click did not leave fullscreen");
+    await s.page.mouse.click(700, 500);
+    await s.page.clock.runFor(400);
+    check((await s.page.$(".panel")) !== null, "gestures: a click did not open the panel");
+    await s.page.clock.runFor(10_500);
+    await s.page.waitForSelector(".panel", { state: "detached", timeout: 3_000 }).catch(() => check(false, "gestures: panel still open after 10 idle seconds"));
+    await s.close();
+  }
+
   // Host modes, with a stub message handler standing in for WKWebView.
   {
     const s = await open("wallpaper", { viewport: SCREENS.laptop, host: "wallpaper", webkit: true });

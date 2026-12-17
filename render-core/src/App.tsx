@@ -88,7 +88,7 @@ function BrowserView({ settings, setSettings, now }: BrowserViewProps) {
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
   const urlTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const tap = useRef<{ at: number; timer?: ReturnType<typeof setTimeout> }>({ at: 0 });
+  const tap = useRef<{ at: number; timer?: ReturnType<typeof setTimeout> }>({ at: -Infinity });
   useWakeLock();
 
   // Opening pushes a history entry, so a TV remote's Back pops it and closes
@@ -183,7 +183,7 @@ function BrowserView({ settings, setSettings, now }: BrowserViewProps) {
     const at = event.timeStamp;
     clearTimeout(tap.current.timer);
     if (at - tap.current.at < DOUBLE_TAP_MS) {
-      tap.current = { at: 0 };
+      tap.current = { at: -Infinity };
       toggleFullscreen();
       return;
     }
