@@ -31,10 +31,10 @@ export type Theme = { label: string; colors: Colors; glow: number };
 
 export const THEMES: Record<PresetId, Theme> = {
   ember: { label: "Ember", glow: 0.6, colors: { lit: "#f5f3ef", dim: "rgba(255,255,255,0.06)", bg: "#000000" } },
-  paper: { label: "Paper", glow: 0, colors: { lit: "#1d1c1a", dim: "rgba(29,28,26,0.1)", bg: "#ece8e1" } },
-  mono: { label: "Mono", glow: 0.25, colors: { lit: "#e8e8e8", dim: "rgba(255,255,255,0.08)", bg: "#0e0e0f" } },
+  paper: { label: "Paper", glow: 0, colors: { lit: "#1d1c1a", dim: "rgba(29,28,26,0.12)", bg: "#ece8e1" } },
+  mono: { label: "Mono", glow: 0.25, colors: { lit: "#e8e8e8", dim: "rgba(255,255,255,0.09)", bg: "#0e0e0f" } },
   neon: { label: "Neon", glow: 1, colors: { lit: "#ff4f9a", dim: "rgba(255,79,154,0.09)", bg: "#08040b" } },
-  mint: { label: "Mint", glow: 0.5, colors: { lit: "#a6f4d2", dim: "rgba(166,244,210,0.07)", bg: "#03100b" } },
+  mint: { label: "Mint", glow: 0.5, colors: { lit: "#a6f4d2", dim: "rgba(166,244,210,0.06)", bg: "#03100b" } },
 };
 
 export type Range = { min: number; max: number; step: number };
