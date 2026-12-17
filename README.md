@@ -7,7 +7,7 @@ screensaver, and in any browser, so a tablet or a TV can show it too.
 
 ## Status
 
-Pre-alpha. PRD: [`work/prds/2026-05-12_marquee-app.md`](../../work/prds/2026-05-12_marquee-app.md) in PAIOS.
+Pre-release. Built and tested on macOS 26; signing and notarization are not set up yet.
 
 ## What it does
 

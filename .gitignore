@@ -26,7 +26,6 @@ render-core/tsconfig.tsbuildinfo
 Marquee/Sources/Marquee/Resources/render-core-dist
 
 # Bun / Node
-bun.lock
 node_modules/
 .env
 .env.local

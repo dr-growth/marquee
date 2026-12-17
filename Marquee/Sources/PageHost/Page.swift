@@ -83,9 +83,13 @@ public final class Page: NSObject {
         // always "occluded" by the user's windows, so turn that detection off. Private selector,
         // Apple FB13094564; lifted from danielcspaiva/word-saver.
         let occlusion = NSSelectorFromString("_setWindowOcclusionDetectionEnabled:")
-        if webView.responds(to: occlusion) {
-            webView.perform(occlusion, with: false)
+        // The selector takes a BOOL, so perform(_:with:) (which passes an object) does nothing.
+        // Call the implementation with the C signature, then log what WebKit reports.
+        if let imp = webView.method(for: occlusion), webView.responds(to: occlusion) {
+            typealias SetBool = @convention(c) (AnyObject, Selector, Bool) -> Void
+            unsafeBitCast(imp, to: SetBool.self)(webView, occlusion, false)
         }
+        log.notice("\(self.label, privacy: .public) occlusion detection \(String(describing: self.webView.value(forKey: "_windowOcclusionDetectionEnabled")), privacy: .public)")
         load()
     }
 
@@ -101,11 +105,18 @@ public final class Page: NSObject {
     public func restart(reason: String) {
         let pid = webContentPID
         log.notice("\(self.label, privacy: .public) restart: \(reason, privacy: .public); killing web content pid \(pid)")
-        if pid > 0 {
+        if pid > 0, Self.isWebContent(pid_t(pid)) {
             kill(pid_t(pid), SIGKILL)
         } else {
             load()
         }
+    }
+
+    /// Guards the kill above against a PID the system has already handed to another process.
+    private static func isWebContent(_ pid: pid_t) -> Bool {
+        var path = [CChar](repeating: 0, count: 4096)
+        guard proc_pidpath(pid, &path, UInt32(path.count)) > 0 else { return false }
+        return String(cString: path).contains("WebContent")
     }
 
     /// Starts the staleness clock over, for when the page could not tick (sleep, lock).

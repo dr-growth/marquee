@@ -25,8 +25,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
 
         events.displaysChanged = { [weak self] reason in self?.wallpapers.requestReconcile(reason) }
-        events.cameBack = { [weak self] reason in self?.wallpapers.resume(reason) }
-        events.wentDark = { [weak self] reason in self?.log.notice("dark: \(reason, privacy: .public)") }
+        events.cameBack = { [weak self] reason in self?.wallpapers.resume(reason); self?.store.syncSaverFile() }
+        events.wentDark = { [weak self] reason in self?.log.notice("dark: \(reason, privacy: .public)"); self?.store.syncSaverFile() }
         events.start()
 
         installStatusItem()
@@ -60,6 +60,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func menuNeedsUpdate(_ menu: NSMenu) {
+        store.syncSaverFile()
         menu.removeAllItems()
         menu.addItem(ActionItem("Settings…", key: ",") { [weak self] in self?.settingsWindow.show() })
         menu.addItem(.separator())
