@@ -7,7 +7,8 @@
 // Needs a Chromium: CHROME_PATH, or a Playwright chrome-headless-shell in the
 // ms-playwright cache (npx playwright install chromium-headless-shell).
 
-import { existsSync, mkdirSync, readdirSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
+import { createServer } from "node:http";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -47,6 +48,7 @@ try {
   for (const [name, viewport] of Object.entries(SCREENS)) {
     if (name === "settings") continue;
     const s = await open(`default-${name}`, { viewport });
+    check((await s.page.$('link[rel="manifest"]')) === null, `${name}: file:// page links a manifest it cannot load`);
     await shot(s, `${name}-${viewport.width}x${viewport.height}`);
     await s.expectWords("IT IS TWENTY TO EIGHT", 2);
     await s.close();
@@ -161,6 +163,18 @@ try {
     await shot(s, "settings-host-1280x800");
     await s.close();
   }
+  // The web deploy: dist plus pwa/ over http, as GitHub Pages serves them.
+  {
+    const server = await serveWeb();
+    const s = await open("web", { viewport: SCREENS.ipad, url: server.url });
+    const manifest = await s.page.$eval('link[rel="manifest"]', (l) => l.href).catch(() => undefined);
+    check(manifest === `${server.url}manifest.webmanifest`, `web: manifest link ${manifest}`);
+    const files = ["manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
+    const statuses = await s.page.evaluate((names) => Promise.all(names.map((n) => fetch(n).then((r) => r.status))), files);
+    check(statuses.every((status) => status === 200), `web: PWA files answered ${statuses}`);
+    await s.close();
+    server.close();
+  }
 } finally {
   await browser.close();
 }
@@ -171,7 +185,7 @@ if (failures.length) {
 }
 console.log(`\naudit passed; screenshots in ${screens}`);
 
-async function open(label, { viewport, hash = "", host, webkit = false, time = EVENING }) {
+async function open(label, { viewport, hash = "", host, webkit = false, time = EVENING, url = pathToFileURL(page).href }) {
   const context = await browser.newContext({ viewport, deviceScaleFactor: 1 });
   const p = await context.newPage();
   const errors = [];
@@ -190,7 +204,7 @@ async function open(label, { viewport, hash = "", host, webkit = false, time = E
     },
     { host, webkit },
   );
-  await p.goto(pathToFileURL(page).href + hash);
+  await p.goto(url + hash);
   await p.evaluate(() => document.fonts.ready);
   await p.waitForSelector(".board");
   await p.clock.runFor(2_000); // first paint, ready, first tick
@@ -219,6 +233,18 @@ async function open(label, { viewport, hash = "", host, webkit = false, time = E
 
 async function shot(session, name) {
   await session.page.screenshot({ path: join(screens, `${name}.png`) });
+}
+
+function serveWeb() {
+  const types = { ".html": "text/html", ".png": "image/png", ".webmanifest": "application/manifest+json" };
+  const server = createServer((request, response) => {
+    const name = new URL(request.url, "http://x").pathname.slice(1) || "index.html";
+    const file = [join(here, "../dist", name), join(here, "../pwa", name)].find((f) => !name.includes("..") && existsSync(f));
+    if (!file) return response.writeHead(404).end();
+    response.writeHead(200, { "content-type": types[name.slice(name.lastIndexOf("."))] ?? "application/octet-stream" });
+    response.end(readFileSync(file));
+  });
+  return new Promise((done) => server.listen(0, "127.0.0.1", () => done({ url: `http://127.0.0.1:${server.address().port}/`, close: () => server.close() })));
 }
 
 function focusedRow(p) {
