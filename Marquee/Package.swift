@@ -1,20 +1,11 @@
-// swift-tools-version: 5.10
+// swift-tools-version: 6.0
 import PackageDescription
 
 let package = Package(
     name: "Marquee",
     platforms: [.macOS(.v14)],
-    products: [
-        .executable(name: "Marquee", targets: ["Marquee"])
-    ],
     targets: [
-        .executableTarget(
-            name: "Marquee",
-            path: "Sources/Marquee",
-            exclude: ["Info.plist"],
-            resources: [
-                .copy("Resources")
-            ]
-        )
+        .target(name: "MarqueeCore"),
+        .testTarget(name: "MarqueeCoreTests", dependencies: ["MarqueeCore"]),
     ]
 )
