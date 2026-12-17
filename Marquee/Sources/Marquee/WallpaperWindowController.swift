@@ -2,7 +2,6 @@ import AppKit
 import WebKit
 
 // Owns one WallpaperWindow per NSScreen.
-// Bridges TextConfig changes to the WKWebView via window.setText() JS calls.
 
 final class WallpaperWindowController: NSObject {
     private struct ScreenEntry {
@@ -11,27 +10,6 @@ final class WallpaperWindowController: NSObject {
     }
 
     private var entries: [CGDirectDisplayID: ScreenEntry] = [:]
-    private let textConfig: TextConfig
-    private var textObserver: NSObjectProtocol?
-
-    init(textConfig: TextConfig) {
-        self.textConfig = textConfig
-        super.init()
-        textObserver = NotificationCenter.default.addObserver(
-            forName: TextConfig.textDidChangeNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            self?.broadcastText()
-        }
-    }
-
-    deinit {
-        if let textObserver = textObserver {
-            NotificationCenter.default.removeObserver(textObserver)
-        }
-    }
-
     func installOnAllScreens() {
         let currentIDs = Set(NSScreen.screens.compactMap { $0.displayID })
         // Tear down windows for screens that disappeared.
@@ -59,14 +37,6 @@ final class WallpaperWindowController: NSObject {
     func removeAll() {
         for entry in entries.values { entry.window.orderOut(nil) }
         entries.removeAll()
-    }
-
-    /// First entry suitable for snapshot pipeline (primary screen).
-    func primaryWebView() -> WKWebView? {
-        guard let main = NSScreen.main, let id = main.displayID else {
-            return entries.values.first?.webView
-        }
-        return entries[id]?.webView ?? entries.values.first?.webView
     }
 
     // MARK: - Internal
@@ -112,20 +82,7 @@ final class WallpaperWindowController: NSObject {
             return
         }
         let resourceDir = htmlURL.deletingLastPathComponent()
-        let urlWithText = URL(string: "\(htmlURL.absoluteString)?text=\(encode(textConfig.text))")!
-        webView.loadFileURL(urlWithText, allowingReadAccessTo: resourceDir)
-    }
-
-    private func broadcastText() {
-        let safe = textConfig.text.replacingOccurrences(of: "\"", with: "\\\"")
-        let js = "window.setText && window.setText(\"\(safe)\");"
-        for entry in entries.values {
-            entry.webView.evaluateJavaScript(js, completionHandler: nil)
-        }
-    }
-
-    private func encode(_ s: String) -> String {
-        s.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? s
+        webView.loadFileURL(htmlURL, allowingReadAccessTo: resourceDir)
     }
 }
 
