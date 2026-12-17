@@ -1,0 +1,144 @@
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
+import type { Settings } from "../settings/model";
+import { glowShadow, withAlpha } from "./color";
+import { GRID, WORDS } from "./core/layout/englishClassic";
+import { resolveActiveCells } from "./core/layout/resolveActiveCells";
+import type { CellId } from "./core/layout/types";
+import { computeLayout, fitTransform, type BoardLayout, type Rect } from "./layout";
+import { frameAt } from "./time";
+
+const CELLS = GRID.flatMap((row, r) => row.split("").map((char, c) => ({ id: `${r}:${c}` as CellId, char })));
+
+// Minute dots light clockwise from the top-left corner.
+const CORNERS = [
+  [0, 0],
+  [1, 0],
+  [1, 1],
+  [0, 1],
+] as const;
+
+type ClockProps = {
+  settings: Settings;
+  now: number; // epoch ms, minute resolution is enough
+  region?: Rect; // the part of the stage left visible, e.g. beside a panel
+};
+
+export function Clock({ settings, now, region }: ClockProps) {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const size = useElementSize(stageRef);
+  const frame = useMemo(() => frameAt(new Date(now), settings), [now, settings]);
+  const lit = useMemo(() => resolveActiveCells(frame.words, WORDS), [frame.words]);
+  const layout = size ? computeLayout(size.w, size.h, settings) : undefined;
+  const { lit: litColor, dim, bg } = settings.colors;
+
+  const style = {
+    "--lit": litColor,
+    "--dim": dim,
+    "--bg": bg,
+    "--glow": glowShadow(litColor, settings.glow),
+    "--dot-glow": settings.glow > 0 && layout ? `0 0 ${layout.dotSize * 1.6}px ${withAlpha(litColor, 0.8 * settings.glow)}` : "none",
+  } as CSSProperties;
+
+  return (
+    <div className="stage" ref={stageRef} style={style}>
+      {layout && <Board layout={layout} settings={settings} frame={frame} lit={lit} region={region} />}
+      <div className="night" style={{ opacity: 1 - frame.dim }} />
+    </div>
+  );
+}
+
+type BoardProps = {
+  layout: BoardLayout;
+  settings: Settings;
+  frame: ReturnType<typeof frameAt>;
+  lit: Set<CellId>;
+  region?: Rect;
+};
+
+function Board({ layout, settings, frame, lit, region }: BoardProps) {
+  const fit = region ? fitTransform(layout, region, settings) : { x: 0, y: 0, k: 1 };
+  const centerX = layout.x + fit.x + (layout.edge * fit.k) / 2;
+  const centerY = layout.y + fit.y + (layout.edge * fit.k) / 2;
+  const grid = layout.edge - 2 * layout.inset;
+  // Pixel stops only: percentages follow the farthest corner, which on a 32:9
+  // screen lands past the last stop and leaves a hard ring.
+  const reach = layout.edge * fit.k;
+  return (
+    <>
+      <div
+        className="halo"
+        style={{
+          background: `radial-gradient(circle at ${centerX}px ${centerY}px, rgba(255,255,255,0.035) 0px, rgba(255,255,255,0.018) ${reach * 0.4}px, rgba(255,255,255,0.006) ${reach * 0.75}px, transparent ${reach * 1.1}px)`,
+        }}
+      />
+      <div
+        className="board"
+        role="img"
+        aria-label={frame.text}
+        style={{
+          left: layout.x,
+          top: layout.y,
+          width: layout.edge,
+          height: layout.edge,
+          transform: `translate(${fit.x}px, ${fit.y}px) scale(${fit.k})`,
+        }}
+      >
+        <div className="shift" style={{ transform: `translate(${frame.shift.x}px, ${frame.shift.y}px)` }}>
+          <div
+            className="letters"
+            aria-hidden="true"
+            style={{
+              left: layout.inset,
+              top: layout.inset,
+              width: grid,
+              height: grid,
+              fontSize: layout.fontSize,
+              fontWeight: settings.weight,
+            }}
+          >
+            {CELLS.map(({ id, char }) => (
+              <span key={id} className={lit.has(id) ? "cell on" : "cell"}>
+                {char}
+              </span>
+            ))}
+          </div>
+          {settings.minuteDots &&
+            CORNERS.map(([cx, cy], i) => (
+              <span
+                key={i}
+                className={i < frame.dots ? "dot on" : "dot"}
+                style={{
+                  left: cx ? layout.edge - layout.inset / 2 : layout.inset / 2,
+                  top: cy ? layout.edge - layout.inset / 2 : layout.inset / 2,
+                  width: layout.dotSize,
+                  height: layout.dotSize,
+                }}
+              />
+            ))}
+        </div>
+      </div>
+    </>
+  );
+}
+
+function useElementSize(ref: RefObject<HTMLElement | null>): { w: number; h: number } | undefined {
+  const [size, setSize] = useState<{ w: number; h: number }>();
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const measure = () => {
+      const w = element.clientWidth;
+      const h = element.clientHeight;
+      setSize((previous) => (w > 0 && h > 0 ? (previous?.w === w && previous.h === h ? previous : { w, h }) : undefined));
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", measure);
+      return () => window.removeEventListener("resize", measure);
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [ref]);
+  return size;
+}
