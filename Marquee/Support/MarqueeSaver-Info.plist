@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key>
+    <string>Marquee</string>
+    <key>CFBundleDisplayName</key>
+    <string>Marquee</string>
+    <key>CFBundleIdentifier</key>
+    <string>com.davidronen.marquee.saver</string>
+    <key>CFBundleVersion</key>
+    <string>0.2.0</string>
+    <key>CFBundleShortVersionString</key>
+    <string>0.2.0</string>
+    <key>CFBundleExecutable</key>
+    <string>MarqueeSaver</string>
+    <key>CFBundlePackageType</key>
+    <string>BNDL</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>14.0</string>
+    <key>NSPrincipalClass</key>
+    <string>MarqueeSaverView</string>
+    <key>NSHumanReadableCopyright</key>
+    <string>Copyright (c) 2026 David Ronen. MIT License. Inspired by WordSaver by Daniel Paiva.</string>
+</dict>
+</plist>
