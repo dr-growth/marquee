@@ -1,10 +1,11 @@
-import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import type { Settings } from "../settings/model";
 import { glowShadow, withAlpha } from "./color";
 import { GRID, WORDS } from "./core/layout/englishClassic";
 import { resolveActiveCells } from "./core/layout/resolveActiveCells";
 import type { CellId } from "./core/layout/types";
 import { computeLayout, fitTransform, type BoardLayout, type Rect } from "./layout";
+import { drawHalo } from "./halo";
 import { frameAt } from "./time";
 
 const CELLS = GRID.flatMap((row, r) => row.split("").map((char, c) => ({ id: `${r}:${c}` as CellId, char })));
@@ -59,18 +60,18 @@ function Board({ layout, settings, frame, lit, region }: BoardProps) {
   const fit = region ? fitTransform(layout, region, settings) : { x: 0, y: 0, k: 1 };
   const centerX = layout.x + fit.x + (layout.edge * fit.k) / 2;
   const centerY = layout.y + fit.y + (layout.edge * fit.k) / 2;
-  const grid = layout.edge - 2 * layout.inset;
+  // Whole pixels, and no transform when there is nothing to transform: a fractional offset or
+  // a composited layer softens every glyph on a 1x display.
+  const inset = Math.round(layout.inset);
+  const grid = layout.edge - 2 * inset;
+  const moved = fit.x !== 0 || fit.y !== 0 || fit.k !== 1;
+  const shifted = frame.shift.x !== 0 || frame.shift.y !== 0;
   // Pixel stops only: percentages follow the farthest corner, which on a 32:9
   // screen lands past the last stop and leaves a hard ring.
   const reach = layout.edge * fit.k;
   return (
     <>
-      <div
-        className="halo"
-        style={{
-          background: `radial-gradient(circle at ${centerX}px ${centerY}px, rgba(255,255,255,0.035) 0px, rgba(255,255,255,0.018) ${reach * 0.4}px, rgba(255,255,255,0.006) ${reach * 0.75}px, transparent ${reach * 1.1}px)`,
-        }}
-      />
+      <Halo cx={centerX} cy={centerY} reach={reach} />
       <div
         className="board"
         role="img"
@@ -80,16 +81,16 @@ function Board({ layout, settings, frame, lit, region }: BoardProps) {
           top: layout.y,
           width: layout.edge,
           height: layout.edge,
-          transform: `translate(${fit.x}px, ${fit.y}px) scale(${fit.k})`,
+          transform: moved ? `translate(${fit.x}px, ${fit.y}px) scale(${fit.k})` : "none",
         }}
       >
-        <div className="shift" style={{ transform: `translate(${frame.shift.x}px, ${frame.shift.y}px)` }}>
+        <div className="shift" style={{ transform: shifted ? `translate(${Math.round(frame.shift.x)}px, ${Math.round(frame.shift.y)}px)` : "none" }}>
           <div
             className="letters"
             aria-hidden="true"
             style={{
-              left: layout.inset,
-              top: layout.inset,
+              left: inset,
+              top: inset,
               width: grid,
               height: grid,
               fontSize: layout.fontSize,
@@ -108,8 +109,8 @@ function Board({ layout, settings, frame, lit, region }: BoardProps) {
                 key={i}
                 className={i < frame.dots ? "dot on" : "dot"}
                 style={{
-                  left: cx ? layout.edge - layout.inset / 2 : layout.inset / 2,
-                  top: cy ? layout.edge - layout.inset / 2 : layout.inset / 2,
+                  left: Math.round(cx ? layout.edge - inset / 2 : inset / 2),
+                  top: Math.round(cy ? layout.edge - inset / 2 : inset / 2),
                   width: layout.dotSize,
                   height: layout.dotSize,
                 }}
@@ -119,6 +120,15 @@ function Board({ layout, settings, frame, lit, region }: BoardProps) {
       </div>
     </>
   );
+}
+
+function Halo({ cx, cy, reach }: { cx: number; cy: number; reach: number }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const size = useElementSize(ref);
+  useEffect(() => {
+    if (ref.current && size) drawHalo(ref.current, size.w, size.h, cx, cy, reach);
+  }, [cx, cy, reach, size?.w, size?.h]);
+  return <canvas className="halo" ref={ref} />;
 }
 
 function useElementSize(ref: RefObject<HTMLElement | null>): { w: number; h: number } | undefined {
