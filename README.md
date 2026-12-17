@@ -2,60 +2,47 @@
 
 > *Your Mac, on display.*
 
-A macOS micro-app that turns your desktop and lock screen into a scrolling letter marquee. Customize the text from the menubar; see it animate on every screen; lock your Mac and the message stays.
+A word clock that lives on your desktop. It runs as your Mac's wallpaper, as your Mac's
+screensaver, and in any browser, so a tablet or a TV can show it too.
 
 ## Status
 
-Pre-alpha. Scaffolded 2026-05-12. PRD: [`work/prds/2026-05-12_marquee-app.md`](../../work/prds/2026-05-12_marquee-app.md) in PAIOS.
+Pre-alpha. PRD: [`work/prds/2026-05-12_marquee-app.md`](../../work/prds/2026-05-12_marquee-app.md) in PAIOS.
 
 ## What it does
 
 | Surface | Behavior |
 |---|---|
-| Desktop wallpaper | Animated scrolling marquee, behind icons, click-through |
-| Lock screen | Static frame of latest marquee state (refreshed every 60s) |
-| Screensaver | Same render engine, activates on idle |
-| Menubar | Click to edit displayed text |
+| Desktop wallpaper | The clock on every display, behind your icons, click-through. Survives lid open and close, display changes, sleep and lock. |
+| Screensaver | The same clock, with the same settings, when the Mac idles or locks. |
+| Browser | The same page, full screen on a tablet or a TV. |
+| Menu bar | Settings, per-display on and off, pause, launch at login, install the screensaver. |
 
 ## How it works
 
-Three subsystems:
+One web page renders the clock (`render-core/`). Every surface hosts that page and never draws
+anything itself. The page and its hosts share one contract: [`docs/CONTRACT.md`](docs/CONTRACT.md).
 
-1. **Render core** — a Vite + React + Tailwind app that renders the scrolling marquee. Loaded into a WKWebView.
-2. **AppKit shell** — borderless transparent NSWindow per NSScreen, pinned below desktop icons, mouse pass-through. Hosts the WKWebView.
-3. **Snapshot pipeline** — every 60 seconds, captures the WKWebView frame, atomically writes PNG, registers as desktop wallpaper image. `loginwindow` reads that PNG at lock time.
-
-## Roadmap
-
-- [ ] **v0.1** — single-display wallpaper, custom text, menubar config, lock-screen probe
-- [ ] **v0.5** — multi-display, persistence, launch-at-login
-- [ ] **v1.0** — signed app, Gumroad release, marquee.app landing page
-- [ ] **v1.x** — additional themes, scroll-speed config, font choices
-- [ ] **v2.0** — App Store distribution (requires removing private-selector App Nap fix)
+On the Mac, a menu bar app keeps one click-through window per display, each running the page in a
+WKWebView. A screensaver bundle runs the same page inside macOS's screensaver host. Details, and
+the checklist for testing display changes, are in [`BUILD.md`](BUILD.md).
 
 ## Build
 
 ```bash
-# Render core
-cd render-core
-bun install
-bun run dev          # browser dev mode
-bun run build        # static bundle in dist/
-
-# Swift app (after Xcode project exists)
-open Marquee.xcodeproj
-# or via SwiftPM:
-swift build
+scripts/build.sh     # build/Marquee.app and build/Marquee.saver
+scripts/install.sh   # into ~/Applications and ~/Library/Screen Savers
 ```
 
 ## Distribution plan (v1)
 
-Direct download from `marquee.app`. Gumroad checkout. $4.99 one-time. Developer ID signed, notarized. App Store later.
+Direct download from `marquee.app`. Gumroad checkout. $4.99 one-time. Developer ID signed,
+notarized. App Store later; that needs the private WebKit calls removed.
 
 ## Credits
 
-Inspired by [WordSaver by Daniel Paiva](https://github.com/danielcspaiva/word-saver) — see [ATTRIBUTION.md](./ATTRIBUTION.md).
+Inspired by [WordSaver by Daniel Paiva](https://github.com/danielcspaiva/word-saver). See [ATTRIBUTION.md](./ATTRIBUTION.md).
 
 ## License
 
-MIT — see [LICENSE](./LICENSE).
+MIT. See [LICENSE](./LICENSE).
