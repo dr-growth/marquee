@@ -1,0 +1,26 @@
+{
+ "skill": "f578aba9.174f083d",
+ "harness": "1.1",
+ "name": "Marquee Word Clock",
+ "prompt": "Convert the Marquee desktop word clock into an iPhone widget: a letter grid where the words that tell the time light up, like IT IS TWENTY PAST TEN. Clean Apple look, Marquee's five themes, and a choice of style: four rows, the full grid, or just the words. Date on the bigger sizes, no digital time, no minute dots.",
+ "look": {
+  "level": 3,
+  "style": "Quiet letters",
+  "idea": "The time, spelled in lit words on a grid",
+  "hero": "The letter field with the time's words lit",
+  "archetype": "board",
+  "palette": "one ground and one ink per theme: Ember, Paper, Mono, Neon, Mint; unlit letters are the ink at low strength",
+  "type": "system capitals in an even field, system bold for words"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 5
+  }
+ ]
+}

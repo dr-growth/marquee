@@ -38,3 +38,11 @@ marketing/_drafts/
 
 # Logs
 *.log
+
+# iPhone widget: output of the widget checker
+widget-ios/*.svg
+widget-ios/.rounds.json
+widget-ios/index.html
+widget-ios/kept/
+widget-ios/preview.json
+widget-ios/start.js
