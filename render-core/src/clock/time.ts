@@ -1,5 +1,5 @@
 import type { NightDim, Settings } from "../settings/model";
-import { GRID, WORDS } from "./core/layout/englishClassic";
+import { GRID, WORDS } from "./core/layout/marqueeGrid";
 import type { WordKey } from "./core/layout/types";
 import { resolveTimeWords } from "./core/time/resolveTimeWords";
 

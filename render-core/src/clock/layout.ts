@@ -1,7 +1,7 @@
 import type { Align, Settings } from "../settings/model";
 
-export const COLS = 11;
-export const ROWS = 10;
+export const COLS = 12;
+export const ROWS = 11;
 
 // Geist Mono, measured in Chromium at weights 300, 700 and 900: every glyph
 // advances 0.60 em, caps stand 0.71 em, ink stays inside the advance, and Q's
@@ -10,7 +10,7 @@ export const FONT = { advance: 0.6, cap: 0.71, line: 1 } as const;
 
 // Spacing adds to this minimum gap between neighbouring letters, in em.
 const BASE_GAP_EM = 0.3;
-// The four minute dots sit in this margin around the letters.
+// The row of minute dots sits in this margin, under the letters.
 const DOT_MARGIN = 0.06;
 
 export type Rect = { x: number; y: number; w: number; h: number };

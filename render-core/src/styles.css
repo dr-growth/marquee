@@ -86,8 +86,8 @@ html[data-mode="screensaver"],
   display: grid;
   /* minmax(0, 1fr): a track never grows to fit its letter, so the cells
      stay exactly the size the layout computed. */
-  grid-template-columns: repeat(11, minmax(0, 1fr));
-  grid-template-rows: repeat(10, minmax(0, 1fr));
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: repeat(11, minmax(0, 1fr));
   line-height: 1;
   text-transform: uppercase;
   font-feature-settings: "liga" 0, "calt" 0;

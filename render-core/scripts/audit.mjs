@@ -288,8 +288,8 @@ function measure() {
   // An open panel scales the board; rects are scaled, computed styles are not.
   const fontSize = parseFloat(getComputedStyle(letters).fontSize) * (rect.width / board.offsetWidth);
   const box = letters.getBoundingClientRect();
-  const cellW = box.width / 11;
-  const cellH = box.height / 10;
+  const cellW = box.width / 12;
+  const cellH = box.height / 11;
   const overflow = [];
   let litText = "";
   for (const cell of document.querySelectorAll(".cell")) {

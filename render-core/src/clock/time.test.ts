@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_SETTINGS } from "../settings/model";
-import { GRID, WORDS } from "./core/layout/englishClassic";
+import { GRID, WORDS } from "./core/layout/marqueeGrid";
 import { resolveActiveCells } from "./core/layout/resolveActiveCells";
 import type { WordKey } from "./core/layout/types";
 import { SAFETY_INTERVAL_MS, startTimeEngine } from "./scheduler";
@@ -44,6 +44,14 @@ describe("time words", () => {
     [23, 55, "IT IS FIVE TO TWELVE"],
   ])("rolls %i:%i over to %s", (hours, minutes, expected) => {
     expect(say(hours, minutes)).toBe(expected);
+  });
+
+  it("lights its words in reading order at every five minutes of the day", () => {
+    for (let m = 0; m < 24 * 60; m += 5) {
+      const { words } = frameAt(at(Math.floor(m / 60), m % 60), DEFAULT_SETTINGS);
+      const starts = words.map((key) => WORDS[key].row * 100 + WORDS[key].start);
+      expect(starts).toEqual([...starts].sort((x, y) => x - y));
+    }
   });
 
   it("lights exactly the letters of each word on the grid", () => {

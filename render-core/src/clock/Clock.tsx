@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import type { Settings } from "../settings/model";
 import { glowShadow, withAlpha } from "./color";
-import { GRID, WORDS } from "./core/layout/englishClassic";
+import { GRID, WORDS } from "./core/layout/marqueeGrid";
 import { resolveActiveCells } from "./core/layout/resolveActiveCells";
 import type { CellId } from "./core/layout/types";
 import { computeLayout, fitTransform, type BoardLayout, type Rect } from "./layout";
@@ -10,13 +10,9 @@ import { frameAt } from "./time";
 
 const CELLS = GRID.flatMap((row, r) => row.split("").map((char, c) => ({ id: `${r}:${c}` as CellId, char })));
 
-// Minute dots light clockwise from the top-left corner.
-const CORNERS = [
-  [0, 0],
-  [1, 0],
-  [1, 1],
-  [0, 1],
-] as const;
+// Minute dots sit in one centred row under the letters and light left to right.
+const DOTS = [0, 1, 2, 3] as const;
+const DOT_PITCH = 3; // centre to centre, in dot widths
 
 type ClockProps = {
   settings: Settings;
@@ -107,13 +103,13 @@ function Board({ layout, settings, frame, lit, region }: BoardProps) {
             ))}
           </div>
           {settings.minuteDots &&
-            CORNERS.map(([cx, cy], i) => (
+            DOTS.map((i) => (
               <span
                 key={i}
                 className={i < frame.dots ? "dot on" : "dot"}
                 style={{
-                  left: Math.round(cx ? layout.edge - inset / 2 : inset / 2),
-                  top: Math.round(cy ? layout.edge - inset / 2 : inset / 2),
+                  left: Math.round(layout.edge / 2 + (i - 1.5) * DOT_PITCH * layout.dotSize),
+                  top: Math.round(layout.edge - inset / 2),
                   width: layout.dotSize,
                   height: layout.dotSize,
                 }}
