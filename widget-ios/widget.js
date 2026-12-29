@@ -13,16 +13,16 @@ const RULES = { 0: [null, []], 5: ["PAST", ["M5"]], 10: ["PAST", ["M10"]], 15: [
 const SAY = { A: "a", QUARTER: "quarter", TWENTY: "twenty", M5: "five", M10: "ten", HALF: "half", PAST: "past", TO: "to" };
 const HOURS = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 
-// THEMES. ink is the `lit` of render-core/src/settings/model.ts, and so is the `bg` of Ember and Paper. dim is the strength of an unlit letter.
+// THEMES. ink is the `lit` of render-core/src/settings/model.ts, and so is the `bg` of Ember and Paper. dim is the opacity of an unlit letter.
 // The Home Screen lays a pale veil on each widget, which turns any near black into the same gray. So Mono, Neon and Mint
 // have a lighter ground here than on the desktop: each keeps its own color.
 // Paper turns over in dark mode, so that it never shines at night. The others are dark in both modes.
 const THEMES = {
-  Ember: { bg: "#000000", ink: "#F5F3EF", dim: "2E" },
-  Paper: { bg: { light: "#ECE8E1", dark: "#1D1C1A" }, ink: { light: "#1D1C1A", dark: "#ECE8E1" }, dim: "2E" },
-  Mono: { bg: "#2C2C2E", ink: "#E8E8E8", dim: "2E" },
-  Neon: { bg: "#26162C", ink: "#FF4F9A", dim: "3D" },
-  Mint: { bg: "#162C23", ink: "#A6F4D2", dim: "2E" },
+  Ember: { bg: "#000000", ink: "#F5F3EF", dim: 0.28 },
+  Paper: { bg: { light: "#ECE8E1", dark: "#1D1C1A" }, ink: { light: "#1D1C1A", dark: "#ECE8E1" }, dim: 0.28 },
+  Mono: { bg: "#2C2C2E", ink: "#E8E8E8", dim: 0.28 },
+  Neon: { bg: "#26162C", ink: "#FF4F9A", dim: 0.28 },
+  Mint: { bg: "#162C23", ink: "#A6F4D2", dim: 0.28 },
 };
 const settingsOf = ctx => ctx.settings ?? Object.fromEntries(Object.entries(widget.settings).map(([key, s]) => [key, s.default]));
 const alpha = (c, a) => (typeof c === "string" ? c + a : { light: c.light + a, dark: c.dark + a });
@@ -30,7 +30,7 @@ const alpha = (c, a) => (typeof c === "string" ? c + a : { light: c.light + a, d
 // Edit Widget has room for 1 list, so each choice names a theme and a style: "Neon, Words".
 const STYLES = ["Rows", "Full grid", "Words"], CHOICES = Object.keys(THEMES).flatMap(theme => STYLES.map(style => theme + ", " + style));
 const choiceOf = ctx => settingsOf(ctx).option.split(", ");
-const themeOf = ctx => { const { bg, ink, dim } = THEMES[choiceOf(ctx)[0]] ?? THEMES.Ember; return { bg, ink, unlit: alpha(ink, dim), second: alpha(ink, "B3") }; };
+const themeOf = ctx => { const { bg, ink, dim } = THEMES[choiceOf(ctx)[0]] ?? THEMES.Ember; return { bg, ink, dim, second: alpha(ink, "B3") }; };
 
 const FORMATS = new Map(), formatOf = (locale, options) => { const key = locale + JSON.stringify(options); if (!FORMATS.has(key)) FORMATS.set(key, new Intl.DateTimeFormat(locale, options)); return FORMATS.get(key); };
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -51,6 +51,8 @@ const ADVANCE = 0.618, LINE = 1.2; // SF Mono: the width of a letter and the hei
 
 // Letters in a box of w x h, inside the margins `side` and `top`: every letter faint, then the lit ones over them, as 2 texts.
 // A picture may have about 13 parts, so there is no node for each letter.
+// The faint letters take their strength from `opacity`, never from a gray or a see-through color: a clear or tinted Home Screen
+// throws all colors away and keeps only opacity, and iOS or the app may swap a faint color for a solid one.
 // There are no marks for the single minutes, on purpose: a patent on word clocks covers 4 such marks (US 9041632).
 function board(c, t, { w, h, side, top, font, scale = 1, rows = GRID.map((_, r) => r) }) {
   const width = w - 2 * side, on = new Set();
@@ -61,7 +63,7 @@ function board(c, t, { w, h, side, top, font, scale = 1, rows = GRID.map((_, r) 
   // iOS adds the letter spacing after the last letter too: half of it to the right puts the letters in the middle.
   const txt = { font, design: "monospaced", tracking, lineGap, lineLimit: rows.length, fixedSize: true, scale, offset: { x: (tracking * scale) / 2 } };
   return ZStack({ width: w, height: h, label: cap(t.sentence) },
-    Text(lines(false), { ...txt, weight: "regular", color: c.unlit }),
+    Text(lines(false), { ...txt, weight: "regular", color: c.ink, opacity: c.dim }),
     Text(lines(true), { ...txt, weight: "bold", color: c.ink, accentable: true }));
 }
 // 4 rows of the face: those with the words of the time, and the first others if they are fewer.
