@@ -8,7 +8,8 @@
 
 const CACHE = "marquee-v1";
 const PAGE = new URL("./", self.location.href).href;
-const EXTRAS = ["manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"].map(
+const ABOUT = new URL("about.html", PAGE).href;
+const EXTRAS = ["about.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"].map(
   (name) => new URL(name, PAGE).href,
 );
 const PAGE_WAIT_MS = 2500;
@@ -41,11 +42,12 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   const address = url.origin + url.pathname;
-  if (request.mode === "navigate" && (address === PAGE || address === `${PAGE}index.html`)) {
-    const fresh = save(PAGE);
+  const page = address === `${PAGE}index.html` ? PAGE : address;
+  if (request.mode === "navigate" && (page === PAGE || page === ABOUT)) {
+    const fresh = save(page);
     // A slow download still finishes and is ready for the next open.
-    event.waitUntil(fresh.catch(() => undefined));
-    event.respondWith(answerPage(request, fresh));
+    event.waitUntil(fresh.then(saveMissingExtras).catch(() => undefined));
+    event.respondWith(answerPage(request, page, fresh));
   } else if (EXTRAS.includes(address)) {
     const fresh = save(address);
     event.waitUntil(fresh.catch(() => undefined));
@@ -53,11 +55,18 @@ self.addEventListener("fetch", (event) => {
   }
 });
 
-async function answerPage(request, fresh) {
-  const copy = await saved(PAGE);
+async function answerPage(request, page, fresh) {
+  const copy = await saved(page);
   if (!copy) return fresh.catch(() => fetch(request));
   const giveUp = new Promise((resolve) => setTimeout(resolve, PAGE_WAIT_MS, copy));
   return Promise.race([fresh.catch(() => copy), giveUp]);
+}
+
+// A file that failed to download at install, or that a later deploy added
+// without changing this worker, is picked up the next time the app opens online.
+async function saveMissingExtras() {
+  const copies = await Promise.all(EXTRAS.map(saved));
+  await Promise.allSettled(EXTRAS.filter((_, i) => !copies[i]).map((url) => save(url)));
 }
 
 function saved(url) {

@@ -279,6 +279,7 @@ async function auditOffline() {
   const stamp = (build) => (html) => html.replace("<html ", `<html data-build="${build}" `);
 
   try {
+    server.state.files["about.html"] = undefined; // not deployed yet
     const first = await launch("first visit");
     const active = await first.p.evaluate(() =>
       Promise.race([navigator.serviceWorker.ready.then(() => true), new Promise((r) => setTimeout(r, 5_000, false))]),
@@ -303,6 +304,7 @@ async function auditOffline() {
 
     server.state.mode = "up";
     server.state.edit = stamp("second");
+    server.state.files["about.html"] = "<h1>about</h1>"; // a later deploy adds it
     let run = await launch("after a deploy");
     check(run.build === "second", `offline: a new deploy did not show on the next open (got ${run.build})`);
     await run.p.close();
@@ -317,6 +319,11 @@ async function auditOffline() {
     }
 
     server.state.mode = "down";
+    const about = await context.newPage();
+    await about.goto(`${server.url}about.html`).catch(() => undefined);
+    const heading = await about.$eval("h1", (el) => el.textContent).catch(() => undefined);
+    check(heading === "about", `offline: about.html, never opened online, shows "${heading}"`);
+    await about.close();
     run = await launch("down after bad answers");
     check(run.build === "second", `offline: a bad answer replaced the saved copy with "${run.build}"`);
     await run.p.close();
@@ -330,13 +337,18 @@ async function auditOffline() {
 // state.mode breaks the server on purpose: "down" drops every connection,
 // "error" answers 500, "cut" drops the connection halfway through the page,
 // "stall" sends half the page and then nothing. state.edit rewrites the page.
+// state.files replaces a file by name; undefined makes it a 404.
 function serveWeb() {
-  const state = { mode: "up", edit: (html) => html };
+  const state = { mode: "up", files: {}, edit: (html) => html };
   const types = { ".html": "text/html", ".js": "text/javascript", ".png": "image/png", ".webmanifest": "application/manifest+json" };
   const server = createServer((request, response) => {
     if (state.mode === "down") return request.socket.destroy();
     if (state.mode === "error") return response.writeHead(500, { "content-type": "text/html" }).end("broken");
     const name = new URL(request.url, "http://x").pathname.slice(1) || "index.html";
+    if (name in state.files) {
+      const body = state.files[name];
+      return response.writeHead(body === undefined ? 404 : 200, { "content-type": "text/html" }).end(body);
+    }
     const file = [join(here, "../dist", name), join(here, "../pwa", name)].find((f) => !name.includes("..") && existsSync(f));
     if (!file) return response.writeHead(404).end();
     response.writeHead(200, { "content-type": types[name.slice(name.lastIndexOf("."))] ?? "application/octet-stream" });
