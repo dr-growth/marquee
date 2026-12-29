@@ -20,7 +20,6 @@ export type Settings = {
   align: Align;
   spacing: number;
   weight: number;
-  minuteDots: boolean;
   nightDim: NightDim;
   burnInShift: boolean;
 };
@@ -58,7 +57,6 @@ export const DEFAULT_SETTINGS: Settings = {
   align: "center",
   spacing: 0.25,
   weight: 700,
-  minuteDots: true,
   nightDim: { enabled: false, from: 22, to: 7, level: 0.35 },
   burnInShift: false,
 };
@@ -124,7 +122,6 @@ export function parseSettings(input: unknown): Settings {
     align: pick(raw.align, ALIGNS, d.align),
     spacing: num(raw.spacing, RANGES.spacing, d.spacing),
     weight: int(raw.weight, RANGES.weight, d.weight),
-    minuteDots: bool(raw.minuteDots, d.minuteDots),
     nightDim: {
       enabled: bool(rawNight.enabled, d.nightDim.enabled),
       from: int(rawNight.from, RANGES.hour, d.nightDim.from),

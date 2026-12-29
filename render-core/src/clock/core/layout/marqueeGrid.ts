@@ -1,7 +1,9 @@
 import type { WordKey, WordPlacement } from "./types";
 
 // Marquee's own letter grid: 12 letters by 11 rows. Do not swap in the common 11x10 word-clock
-// grid. That arrangement, with a dot in each corner, is a registered trademark (US 5999211).
+// grid: that arrangement is a registered trademark (US 5999211 and 8217981).
+// Do not add four lights that count the minutes between the five-minute words either, in the
+// corners or in a row: US patent 9041632 claims both.
 export const GRID = [
   "OITGISKAHALF",
   "TENRQUARTERM",

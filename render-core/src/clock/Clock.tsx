@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import type { Settings } from "../settings/model";
-import { glowShadow, withAlpha } from "./color";
+import { glowShadow } from "./color";
 import { GRID, WORDS } from "./core/layout/marqueeGrid";
 import { resolveActiveCells } from "./core/layout/resolveActiveCells";
 import type { CellId } from "./core/layout/types";
@@ -9,10 +9,6 @@ import { drawHalo } from "./halo";
 import { frameAt } from "./time";
 
 const CELLS = GRID.flatMap((row, r) => row.split("").map((char, c) => ({ id: `${r}:${c}` as CellId, char })));
-
-// Minute dots sit in one centred row under the letters and light left to right.
-const DOTS = [0, 1, 2, 3] as const;
-const DOT_PITCH = 3; // centre to centre, in dot widths
 
 type ClockProps = {
   settings: Settings;
@@ -33,10 +29,6 @@ export function Clock({ settings, now, region }: ClockProps) {
     "--dim": dim,
     "--bg": bg,
     "--glow": glowShadow(litColor, settings.glow),
-    // Unlit dots get more ink than unlit letters: a dot is tiny, so at the letters' alpha it
-    // vanishes and one lit dot reads as a stray light instead of "one of four".
-    "--dot-dim": withAlpha(litColor, 0.2),
-    "--dot-glow": settings.glow > 0 && layout ? `0 0 ${layout.dotSize * 1.6}px ${withAlpha(litColor, 0.8 * settings.glow)}` : "none",
   } as CSSProperties;
 
   return (
@@ -102,19 +94,6 @@ function Board({ layout, settings, frame, lit, region }: BoardProps) {
               </span>
             ))}
           </div>
-          {settings.minuteDots &&
-            DOTS.map((i) => (
-              <span
-                key={i}
-                className={i < frame.dots ? "dot on" : "dot"}
-                style={{
-                  left: Math.round(layout.edge / 2 + (i - 1.5) * DOT_PITCH * layout.dotSize),
-                  top: Math.round(layout.edge - inset / 2),
-                  width: layout.dotSize,
-                  height: layout.dotSize,
-                }}
-              />
-            ))}
         </div>
       </div>
     </>

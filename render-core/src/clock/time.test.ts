@@ -4,7 +4,7 @@ import { GRID, WORDS } from "./core/layout/marqueeGrid";
 import { resolveActiveCells } from "./core/layout/resolveActiveCells";
 import type { WordKey } from "./core/layout/types";
 import { SAFETY_INTERVAL_MS, startTimeEngine } from "./scheduler";
-import { BURN_IN, burnInOffset, frameAt, minuteDots, msUntilNextMinute, nightDimLevel, wordsText } from "./time";
+import { BURN_IN, burnInOffset, frameAt, msUntilNextMinute, nightDimLevel, wordsText } from "./time";
 
 const at = (hours: number, minutes: number, seconds = 0, ms = 0) => new Date(2026, 11, 16, hours, minutes, seconds, ms);
 const say = (hours: number, minutes: number) => wordsText(frameAt(at(hours, minutes), DEFAULT_SETTINGS).words);
@@ -64,21 +64,6 @@ describe("time words", () => {
       expect(letters.join("")).toBe(GRID[placement.row]!.slice(placement.start, placement.end + 1));
       expect(cells).toHaveLength(placement.end - placement.start + 1);
     }
-  });
-});
-
-describe("minute dots", () => {
-  it.each([
-    [0, 0],
-    [1, 1],
-    [2, 2],
-    [3, 3],
-    [4, 4],
-    [5, 0],
-    [42, 2],
-    [59, 4],
-  ])("minute %i lights %i dots", (minutes, dots) => {
-    expect(minuteDots(at(9, minutes))).toBe(dots);
   });
 });
 

@@ -9,7 +9,6 @@ import { resolveTimeWords } from "./core/time/resolveTimeWords";
 export type Frame = {
   words: WordKey[];
   text: string; // "IT IS HALF PAST SEVEN"
-  dots: number; // 0..4, minutes past the five-minute word
   dim: number; // 0.1..1 brightness from night dim
   shift: { x: number; y: number }; // burn-in offset in CSS px
 };
@@ -19,14 +18,9 @@ export function frameAt(date: Date, settings: Settings): Frame {
   return {
     words,
     text: wordsText(words),
-    dots: minuteDots(date),
     dim: nightDimLevel(date, settings.nightDim),
     shift: burnInOffset(date, settings.burnInShift),
   };
-}
-
-export function minuteDots(date: Date): number {
-  return date.getMinutes() % 5;
 }
 
 export function wordsText(keys: readonly WordKey[]): string {

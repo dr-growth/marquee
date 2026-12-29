@@ -12,7 +12,6 @@ const custom: Settings = {
   align: "right",
   spacing: 0.6,
   weight: 900,
-  minuteDots: false,
   nightDim: { enabled: true, from: 23, to: 6, level: 0.2 },
   burnInShift: true,
 };
@@ -62,9 +61,8 @@ describe("parseSettings", () => {
   });
 
   it("does not coerce strings or numbers into booleans and numbers", () => {
-    const s = parseSettings({ scale: "0.5", minuteDots: 0, burnInShift: "true", nightDim: { enabled: 1 } });
+    const s = parseSettings({ scale: "0.5", burnInShift: "true", nightDim: { enabled: 1 } });
     expect(s.scale).toBe(DEFAULT_SETTINGS.scale);
-    expect(s.minuteDots).toBe(DEFAULT_SETTINGS.minuteDots);
     expect(s.burnInShift).toBe(DEFAULT_SETTINGS.burnInShift);
     expect(s.nightDim.enabled).toBe(DEFAULT_SETTINGS.nightDim.enabled);
   });

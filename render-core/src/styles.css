@@ -109,21 +109,6 @@ html[data-mode="screensaver"],
   text-shadow: var(--glow);
 }
 
-.dot {
-  position: absolute;
-  border-radius: 50%;
-  background: var(--dot-dim);
-  transform: translate(-50%, -50%);
-  transition:
-    background-color 700ms var(--ease),
-    box-shadow 700ms var(--ease);
-}
-
-.dot.on {
-  background: var(--lit);
-  box-shadow: var(--dot-glow);
-}
-
 /* Browser mode */
 
 .browser,
@@ -553,7 +538,6 @@ html[data-mode="screensaver"],
   .shift,
   .letters,
   .cell,
-  .dot,
   .panel {
     transition: none;
     animation: none;
