@@ -1,0 +1,67 @@
+{
+ "level": 3,
+ "use": "personal",
+ "core": "The time in words, with lit letters in a grid; the 1 to 4 minutes past the five-minute step; choice of five themes",
+ "asked": "Apple vibe, Apple design style, clean, aesthetic, really nice; add Marquee's other themes",
+ "theme": false,
+ "build": "word",
+ "things": [
+  "letter grid",
+  "lit words",
+  "marquee lamps",
+  "minute dots",
+  "clock face",
+  "engraved plate"
+ ],
+ "ideas": [
+  {
+   "name": "Quiet letters",
+   "body": "an even field of system capitals, the time's words bright, the rest barely there",
+   "holds": "the lit words hold the time, a short row of dots the minutes",
+   "detail": "no glow, no frame, no box",
+   "own": false,
+   "ground": "#000000 #F5F3EF #8E8E93, dark twin #000000",
+   "type": "default",
+   "rows": "no rows",
+   "fit": 5,
+   "calm": false
+  },
+  {
+   "name": "Spoken time",
+   "body": "the sentence set large in system type, small words gray, key words bright",
+   "holds": "the big words hold the time, dots the minutes",
+   "detail": "no grid",
+   "own": false,
+   "ground": "#0E0E0F #E8E8E8 #8E8E93, dark twin #0E0E0F",
+   "type": "default",
+   "rows": "no rows",
+   "fit": 5,
+   "calm": true
+  },
+  {
+   "name": "Lamp row",
+   "body": "a theater sign's row of round lamps under the words",
+   "holds": "lit lamps hold the minutes",
+   "detail": "no sign frame",
+   "own": false,
+   "ground": "#08040B #FF4F9A #5A2440, dark twin #08040B",
+   "type": "rounded",
+   "rows": "no rows",
+   "fit": 3,
+   "calm": false
+  },
+  {
+   "name": "Paper plate",
+   "body": "ink letters printed on warm paper, the time's words in full ink",
+   "holds": "the full-ink words hold the time",
+   "detail": "no paper texture",
+   "own": false,
+   "ground": "#ECE8E1 #1D1C1A #8A857C, dark twin #1D1C1A",
+   "type": "default",
+   "rows": "no rows",
+   "fit": 4,
+   "calm": false
+  }
+ ],
+ "ownLook": true
+}
