@@ -11,8 +11,13 @@ Geist Mono font inlined (font as a base64 data URL). No module script tags, no `
 sibling assets. Reason: WKWebView refuses `type=module crossorigin` scripts over `file://`, and a
 single file loads the same way from a `.app`, a `.saver`, GitHub Pages and a TV browser.
 
-The web deploy (GitHub Pages) may add `manifest.webmanifest` and icons next to it. The page must
-still work when those are missing.
+The web deploy (GitHub Pages) may add `manifest.webmanifest`, icons and `sw.js` next to it. The page
+must still work when those are missing.
+
+`sw.js` makes the web app open with no connection. Only a plain browser over http(s) registers it,
+never a host. It asks the network first, so a deploy shows on the next open; the saved copy answers
+when the network fails, returns an error or takes over 2.5 s. A file added to `render-core/pwa/`
+that must work offline goes in its `EXTRAS` list.
 
 ## Settings (version 1)
 

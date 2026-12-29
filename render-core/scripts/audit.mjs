@@ -192,12 +192,14 @@ try {
     const s = await open("web", { viewport: SCREENS.ipad, url: server.url });
     const manifest = await s.page.$eval('link[rel="manifest"]', (l) => l.href).catch(() => undefined);
     check(manifest === `${server.url}manifest.webmanifest`, `web: manifest link ${manifest}`);
-    const files = ["manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
+    const files = ["sw.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
     const statuses = await s.page.evaluate((names) => Promise.all(names.map((n) => fetch(n).then((r) => r.status))), files);
     check(statuses.every((status) => status === 200), `web: PWA files answered ${statuses}`);
     await s.close();
     server.close();
   }
+
+  await auditOffline();
 } finally {
   await browser.close();
 }
@@ -258,16 +260,104 @@ async function shot(session, name) {
   await session.page.screenshot({ path: join(screens, `${name}.png`) });
 }
 
+// The installed app: opens with the server gone, never waits on a stalled or
+// broken one, and shows a new deploy the next time it is opened.
+async function auditOffline() {
+  const server = await serveWeb();
+  const context = await browser.newContext({ viewport: SCREENS.phone });
+  const errors = [];
+  const launch = async (label, path = "") => {
+    const p = await context.newPage();
+    p.on("pageerror", (e) => errors.push(`${label}: ${e.message}`));
+    const started = Date.now();
+    const loaded = await p.goto(server.url + path, { timeout: 10_000 }).then(() => true, () => false);
+    const board = loaded && (await p.waitForSelector(".board", { timeout: 3_000 }).then(() => true, () => false));
+    check(board, `offline: ${label}: no clock`);
+    const build = await p.evaluate(() => document.documentElement.dataset.build ?? "first").catch(() => undefined);
+    return { p, build, ms: Date.now() - started };
+  };
+  const stamp = (build) => (html) => html.replace("<html ", `<html data-build="${build}" `);
+
+  try {
+    server.state.files["about.html"] = undefined; // not deployed yet
+    const first = await launch("first visit");
+    const active = await first.p.evaluate(() =>
+      Promise.race([navigator.serviceWorker.ready.then(() => true), new Promise((r) => setTimeout(r, 5_000, false))]),
+    );
+    check(active, "offline: the worker never became active");
+    await first.p.close();
+
+    server.state.mode = "down";
+    for (const path of ["", "index.html", `?source=home${hashFor(neonLeft)}`]) {
+      const { p } = await launch(`server down, /${path.slice(0, 12)}`, path);
+      if (path.includes("#")) {
+        const lit = await p.$eval(".stage", (el) => el.style.getPropertyValue("--lit")).catch(() => undefined);
+        check(lit === "#ff4f9a", `offline: saved look lost, lit ${lit}`);
+      }
+      const statuses = await p.evaluate(
+        (names) => Promise.all(names.map((n) => fetch(n).then((r) => r.status, () => "failed"))),
+        ["manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"],
+      ).catch((e) => [e.message]);
+      check(statuses.every((status) => status === 200), `offline: web app files answered ${statuses}`);
+      await p.close();
+    }
+
+    server.state.mode = "up";
+    server.state.edit = stamp("second");
+    server.state.files["about.html"] = "<h1>about</h1>"; // a later deploy adds it
+    let run = await launch("after a deploy");
+    check(run.build === "second", `offline: a new deploy did not show on the next open (got ${run.build})`);
+    await run.p.close();
+
+    for (const mode of ["error", "cut", "stall"]) {
+      server.state.mode = mode;
+      server.state.edit = stamp(mode);
+      run = await launch(`server ${mode}`);
+      check(run.build === "second", `offline: server ${mode}: opened "${run.build}", expected the saved copy`);
+      check(run.ms < 5_000, `offline: server ${mode}: took ${run.ms} ms to open`);
+      await run.p.close();
+    }
+
+    server.state.mode = "down";
+    const about = await context.newPage();
+    await about.goto(`${server.url}about.html`).catch(() => undefined);
+    const heading = await about.$eval("h1", (el) => el.textContent).catch(() => undefined);
+    check(heading === "about", `offline: about.html, never opened online, shows "${heading}"`);
+    await about.close();
+    run = await launch("down after bad answers");
+    check(run.build === "second", `offline: a bad answer replaced the saved copy with "${run.build}"`);
+    await run.p.close();
+    check(errors.length === 0, `offline: ${errors.join(" | ")}`);
+  } finally {
+    await context.close();
+    server.close();
+  }
+}
+
+// state.mode breaks the server on purpose: "down" drops every connection,
+// "error" answers 500, "cut" drops the connection halfway through the page,
+// "stall" sends half the page and then nothing. state.edit rewrites the page.
+// state.files replaces a file by name; undefined makes it a 404.
 function serveWeb() {
-  const types = { ".html": "text/html", ".png": "image/png", ".webmanifest": "application/manifest+json" };
+  const state = { mode: "up", files: {}, edit: (html) => html };
+  const types = { ".html": "text/html", ".js": "text/javascript", ".png": "image/png", ".webmanifest": "application/manifest+json" };
   const server = createServer((request, response) => {
+    if (state.mode === "down") return request.socket.destroy();
+    if (state.mode === "error") return response.writeHead(500, { "content-type": "text/html" }).end("broken");
     const name = new URL(request.url, "http://x").pathname.slice(1) || "index.html";
+    if (name in state.files) {
+      const body = state.files[name];
+      return response.writeHead(body === undefined ? 404 : 200, { "content-type": "text/html" }).end(body);
+    }
     const file = [join(here, "../dist", name), join(here, "../pwa", name)].find((f) => !name.includes("..") && existsSync(f));
     if (!file) return response.writeHead(404).end();
     response.writeHead(200, { "content-type": types[name.slice(name.lastIndexOf("."))] ?? "application/octet-stream" });
-    response.end(readFileSync(file));
+    if (name !== "index.html") return response.end(readFileSync(file));
+    const html = state.edit(readFileSync(file, "utf8"));
+    if (state.mode === "up") return response.end(html);
+    response.write(html.slice(0, html.length / 2), () => state.mode === "cut" && request.socket.destroy());
   });
-  return new Promise((done) => server.listen(0, "127.0.0.1", () => done({ url: `http://127.0.0.1:${server.address().port}/`, close: () => server.close() })));
+  return new Promise((done) => server.listen(0, "127.0.0.1", () => done({ url: `http://127.0.0.1:${server.address().port}/`, state, close: () => (server.close(), server.closeAllConnections()) })));
 }
 
 function focusedRow(p) {
