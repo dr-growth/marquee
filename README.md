@@ -7,7 +7,8 @@ screensaver, and in any browser, so a tablet or a TV can show it too.
 
 ## Status
 
-Pre-release. Built and tested on macOS 26; signing and notarization are not set up yet.
+Pre-release. Built and tested on macOS 26; `scripts/release.sh` signs and
+notarizes, once there is an Apple Developer account to do it with.
 
 ## What it does
 
@@ -41,7 +42,7 @@ notarized. App Store later; that needs the private WebKit calls removed.
 
 ## Credits
 
-Inspired by [WordSaver by Daniel Paiva](https://github.com/danielcspaiva/word-saver). See [ATTRIBUTION.md](./ATTRIBUTION.md).
+Built on parts of [WordSaver by Daniel Paiva](https://github.com/danielcspaiva/word-saver). See [ATTRIBUTION.md](./ATTRIBUTION.md).
 
 ## License
 

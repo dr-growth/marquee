@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mac:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.0
+      - run: bun install --frozen-lockfile
+        working-directory: render-core
+      - run: bun run test
+        working-directory: render-core
+      - run: scripts/test.sh
+      - run: MARQUEE_UNIVERSAL=1 scripts/build.sh
+      - name: Both architectures and the license notices are in both bundles
+        run: |
+          lipo build/Marquee.app/Contents/MacOS/Marquee -verify_arch arm64 x86_64
+          lipo build/Marquee.saver/Contents/MacOS/MarqueeSaver -verify_arch arm64 x86_64
+          test -s build/Marquee.app/Contents/Resources/THIRD-PARTY-NOTICES.txt
+          test -s build/Marquee.saver/Contents/Resources/THIRD-PARTY-NOTICES.txt

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Why David Ronen built Marquee, a clock that pulls words out of a jumble of letters.">
+<title>Why I built Marquee</title>
+<link rel="icon" href="icon-192.png">
+<style>
+  body { margin: 0; background: #fafaf5; color: #2d2d2d; font: 20px/1.8 system-ui, sans-serif; letter-spacing: 0.02em; }
+  .letters { background: #000; padding: max(56px, env(safe-area-inset-top)) 20px 56px; }
+  .grid { display: grid; grid-template-columns: repeat(12, 1fr); max-width: 640px; margin: 0 auto; }
+  .grid span { aspect-ratio: 1; display: grid; place-items: center; font: 700 clamp(17px, 4.6vw, 34px)/1 ui-monospace, Menlo, monospace;
+    color: rgba(245, 243, 239, 0.14); animation: noise 1.4s ease 1.6s backwards; }
+  .grid .on { color: #f5f3ef; text-shadow: 0 0 14px rgba(245, 243, 239, 0.55); animation-name: word; }
+  @keyframes noise { from { color: rgba(245, 243, 239, 0.5); } }
+  @keyframes word { from { color: rgba(245, 243, 239, 0.5); text-shadow: none; } }
+  main { max-width: 34em; margin: 0 auto; padding: 56px 24px 72px; }
+  h1 { margin: 0 0 28px; font-size: clamp(30px, 7vw, 44px); line-height: 1.25; letter-spacing: 0; text-wrap: balance; }
+  p { margin: 0 0 24px; }
+  a { display: inline-block; margin-top: 12px; padding: 10px 22px; border-radius: 999px; background: #2d2d2d; color: #fafaf5; text-decoration: none; }
+  a:focus-visible { outline: 3px solid #2d6cdf; outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) { .grid span { animation: none; } }
+</style>
+</head>
+<body>
+<div class="letters"><div class="grid" id="grid" role="img" aria-label="A jumble of letters. Four words light up: I see the word."></div></div>
+<main>
+  <h1>It’s all mishkabobs until I see the word.</h1>
+  <p>I’m dyslexic. This is how I see reading: a jumble of letters, until somehow I spot the actual word.</p>
+  <p>Marquee is a clock that works the same way. Most of the letters are noise. The ones that light up tell you the time.</p>
+  <p>David</p>
+  <a href="./">See the clock</a>
+</main>
+<script>
+  // Capital letters are lit; the rest is noise. The page shows them all as capitals.
+  var rows = ["kvqmgpbzhfxr", "bqIfzSEEkmvg", "xgpwkdrjqbcn", "mrTHEpvWORDk", "fzjbvkgxmqhp"];
+  var grid = document.getElementById("grid");
+  rows.join("").split("").forEach(function (letter) {
+    var cell = document.createElement("span");
+    cell.textContent = letter.toUpperCase();
+    if (letter !== letter.toLowerCase()) cell.className = "on";
+    grid.appendChild(cell);
+  });
+</script>
+</body>
+</html>

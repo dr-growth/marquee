@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_SETTINGS } from "../settings/model";
-import { GRID, WORDS } from "./core/layout/englishClassic";
+import { GRID, WORDS } from "./core/layout/marqueeGrid";
 import { resolveActiveCells } from "./core/layout/resolveActiveCells";
 import type { WordKey } from "./core/layout/types";
 import { SAFETY_INTERVAL_MS, startTimeEngine } from "./scheduler";
-import { BURN_IN, burnInOffset, frameAt, minuteDots, msUntilNextMinute, nightDimLevel, wordsText } from "./time";
+import { BURN_IN, burnInOffset, frameAt, msUntilNextMinute, nightDimLevel, wordsText } from "./time";
 
 const at = (hours: number, minutes: number, seconds = 0, ms = 0) => new Date(2026, 11, 16, hours, minutes, seconds, ms);
 const say = (hours: number, minutes: number) => wordsText(frameAt(at(hours, minutes), DEFAULT_SETTINGS).words);
@@ -46,6 +46,14 @@ describe("time words", () => {
     expect(say(hours, minutes)).toBe(expected);
   });
 
+  it("lights its words in reading order at every five minutes of the day", () => {
+    for (let m = 0; m < 24 * 60; m += 5) {
+      const { words } = frameAt(at(Math.floor(m / 60), m % 60), DEFAULT_SETTINGS);
+      const starts = words.map((key) => WORDS[key].row * 100 + WORDS[key].start);
+      expect(starts).toEqual([...starts].sort((x, y) => x - y));
+    }
+  });
+
   it("lights exactly the letters of each word on the grid", () => {
     for (const [key, placement] of Object.entries(WORDS) as [WordKey, (typeof WORDS)[WordKey]][]) {
       const cells = [...resolveActiveCells([key], WORDS)];
@@ -56,21 +64,6 @@ describe("time words", () => {
       expect(letters.join("")).toBe(GRID[placement.row]!.slice(placement.start, placement.end + 1));
       expect(cells).toHaveLength(placement.end - placement.start + 1);
     }
-  });
-});
-
-describe("minute dots", () => {
-  it.each([
-    [0, 0],
-    [1, 1],
-    [2, 2],
-    [3, 3],
-    [4, 4],
-    [5, 0],
-    [42, 2],
-    [59, 4],
-  ])("minute %i lights %i dots", (minutes, dots) => {
-    expect(minuteDots(at(9, minutes))).toBe(dots);
   });
 });
 

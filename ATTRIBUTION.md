@@ -1,19 +1,22 @@
 # Attribution
 
-Marquee's aesthetic DNA (Geist Mono typography, black-on-glow palette, monospaced letter-grid feel) was inspired by and originally studied from:
+Marquee began as a study of **WordSaver** by Daniel Paiva, a word-clock screensaver for macOS.
 
-- **WordSaver** by Daniel Paiva (`danielcspaiva`)
-  - Repository: https://github.com/danielcspaiva/word-saver
-  - Author site: https://dcsp.dev
-  - License: MIT (Copyright (c) 2026 Daniel Paiva)
+- Repository: https://github.com/danielcspaiva/word-saver
+- Author site: https://dcsp.dev
+- License: MIT, Copyright (c) 2026 Daniel Paiva
 
-WordSaver is a word-clock screensaver for macOS. Marquee is a separate product (scrolling text marquee with live wallpaper + lock-screen surfaces) that learned from WordSaver's:
+What Marquee takes from it:
 
-1. WKWebView + ScreenSaverView wrapping pattern
-2. App Nap mitigation via `_setWindowOcclusionDetectionEnabled:` private selector (Apple FB13094564)
-3. Geist Mono typography choice
-4. Black background + glow rendering of mono characters
+1. Code: the rules that turn a time into words, and the lookup from words to lit letters
+   (`render-core/src/clock/core/`, apart from `marqueeGrid.ts`).
+2. Techniques: a WKWebView inside a ScreenSaverView, and turning off WebKit's window occlusion
+   detection (Apple FB13094564).
+3. Look: Geist Mono on black with a glow.
 
-A clone of WordSaver lives at `upstream-reference/` in this repository for study purposes only. None of WordSaver's source code is incorporated into Marquee's shipping binary.
+The letter grid, themes, settings, wallpaper host, display handling and screensaver host are
+Marquee's own.
 
-If Daniel wishes attribution adjusted, removed, or expanded, contact: david@ronenventures.com.
+WordSaver's license, and those of React and Geist Mono, are in
+[THIRD-PARTY-NOTICES.txt](./THIRD-PARTY-NOTICES.txt), which ships inside the app and the
+screensaver. The MIT license requires that notice in every copy, so keep it there.

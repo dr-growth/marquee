@@ -86,8 +86,8 @@ html[data-mode="screensaver"],
   display: grid;
   /* minmax(0, 1fr): a track never grows to fit its letter, so the cells
      stay exactly the size the layout computed. */
-  grid-template-columns: repeat(11, minmax(0, 1fr));
-  grid-template-rows: repeat(10, minmax(0, 1fr));
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: repeat(11, minmax(0, 1fr));
   line-height: 1;
   text-transform: uppercase;
   font-feature-settings: "liga" 0, "calt" 0;
@@ -107,21 +107,6 @@ html[data-mode="screensaver"],
 .cell.on {
   color: var(--lit);
   text-shadow: var(--glow);
-}
-
-.dot {
-  position: absolute;
-  border-radius: 50%;
-  background: var(--dot-dim);
-  transform: translate(-50%, -50%);
-  transition:
-    background-color 700ms var(--ease),
-    box-shadow 700ms var(--ease);
-}
-
-.dot.on {
-  background: var(--lit);
-  box-shadow: var(--dot-glow);
 }
 
 /* Browser mode */
@@ -512,6 +497,19 @@ html[data-mode="screensaver"],
     0 24px 80px rgba(0, 0, 0, 0.6);
 }
 
+.about-link {
+  display: block;
+  padding: 16px 12px;
+  color: inherit;
+  opacity: 0.7;
+  font-size: 15px;
+}
+
+.about-link:hover,
+.about-link:focus-visible {
+  opacity: 1;
+}
+
 .panel.docked {
   position: relative;
   flex: none;
@@ -540,7 +538,6 @@ html[data-mode="screensaver"],
   .shift,
   .letters,
   .cell,
-  .dot,
   .panel {
     transition: none;
     animation: none;

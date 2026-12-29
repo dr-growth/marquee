@@ -12,4 +12,5 @@ if [[ "$dev" == *CommandLineTools* ]]; then
   flags=(-Xswiftc -F -Xswiftc "$fw" -Xlinker -F -Xlinker "$fw"
          -Xlinker -rpath -Xlinker "$fw" -Xlinker -rpath -Xlinker "$lib")
 fi
-exec swift test "${flags[@]}" "$@"
+# macOS ships bash 3.2, where an empty array counts as unset under `set -u`.
+exec swift test ${flags[@]+"${flags[@]}"} "$@"

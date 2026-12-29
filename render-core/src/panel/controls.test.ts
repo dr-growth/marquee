@@ -44,7 +44,7 @@ describe("remote control stepping", () => {
 
   it("turns toggles on with Right and off with Left", () => {
     expect(right("burnInShift").burnInShift).toBe(true);
-    expect(left("minuteDots").minuteDots).toBe(false);
+    expect(left("burnInShift", { ...DEFAULT_SETTINGS, burnInShift: true }).burnInShift).toBe(false);
   });
 
   it("walks the color palette and switches to a custom theme", () => {

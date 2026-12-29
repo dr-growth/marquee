@@ -14,9 +14,9 @@ const here = dirname(fileURLToPath(import.meta.url));
 const font = `data:font/woff2;base64,${readFileSync(join(here, "../src/assets/fonts/GeistMono-Variable.woff2")).toString("base64")}`;
 const out = join(here, "../pwa");
 
-// The top-left of the real board, lit to read IT IS HALF, one minute dot on.
-const ROWS = ["ITLIS", "ACQUA", "TWENT", "HALFS", "PASTE"];
-const LIT = new Set(["0:0", "0:1", "0:3", "0:4", "3:0", "3:1", "3:2", "3:3"]);
+// A five-letter crop in the style of the board, lit to read IT IS HALF.
+const ROWS = ["ITGIS", "KHALF", "PASTK", "SEVEN", "RQUAR"];
+const LIT = new Set(["0:0", "0:1", "0:3", "0:4", "1:1", "1:2", "1:3", "1:4"]);
 
 const cells = ROWS.flatMap((row, r) =>
   [...row].map((char, c) => `<span class="${LIT.has(`${r}:${c}`) ? "on" : ""}">${char}</span>`),
@@ -32,11 +32,7 @@ html, body { margin: 0; width: 512px; height: 512px; background: #000; }
   font: 700 46px/1 G; color: rgba(255,255,255,0.09); }
 .grid span { display: flex; align-items: center; justify-content: center; }
 .grid .on { color: #f5f3ef; text-shadow: 0 0 3px rgba(245,243,239,0.8), 0 0 12px rgba(245,243,239,0.5), 0 0 28px rgba(245,243,239,0.28); }
-.dot { position: absolute; width: 9px; height: 9px; margin: -4.5px; border-radius: 50%; background: rgba(255,255,255,0.12); }
-.dot.on { background: #f5f3ef; box-shadow: 0 0 10px rgba(245,243,239,0.7); }
 </style></head><body><div class="icon"><div class="grid">${cells}</div>
-<i class="dot on" style="left:92px;top:92px"></i><i class="dot" style="left:420px;top:92px"></i>
-<i class="dot" style="left:420px;top:420px"></i><i class="dot" style="left:92px;top:420px"></i>
 </div></body></html>`;
 
 const executablePath = process.env.CHROME_PATH ?? findHeadlessShell();

@@ -27,6 +27,6 @@
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSHumanReadableCopyright</key>
-    <string>Copyright (c) 2026 David Ronen. MIT License. Inspired by WordSaver by Daniel Paiva.</string>
+    <string>Copyright (c) 2026 David Ronen. Includes WordSaver, copyright (c) 2026 Daniel Paiva, MIT License.</string>
 </dict>
 </plist>

@@ -30,7 +30,6 @@ type Settings = {
   align: "left" | "center" | "right";  // horizontal placement, matters on wide screens
   spacing: number;                // 0..0.6 em, letter spacing
   weight: number;                 // 300..900, font weight of lit letters
-  minuteDots: boolean;            // four corner dots show minutes 1-4 past the 5-minute word
   nightDim: { enabled: boolean; from: number; to: number; level: number }; // hours 0-23, level 0.1..1
   burnInShift: boolean;           // drift the board a few px every few minutes (TVs, OLED)
 };

@@ -23,7 +23,7 @@ mkdirSync(screens, { recursive: true });
 const executablePath = process.env.CHROME_PATH ?? findHeadlessShell();
 if (!executablePath) fail("no Chromium found: set CHROME_PATH (result inconclusive, not a pass)");
 
-// 19:42 reads "IT IS TWENTY TO EIGHT" with two minute dots.
+// 19:42 reads "IT IS TWENTY TO EIGHT".
 const EVENING = new Date(2026, 11, 16, 19, 42, 0);
 const NIGHT = new Date(2026, 11, 16, 23, 12, 0);
 const SCREENS = {
@@ -50,7 +50,7 @@ try {
     const s = await open(`default-${name}`, { viewport });
     check((await s.page.$('link[rel="manifest"]')) === null, `${name}: file:// page links a manifest it cannot load`);
     await shot(s, `${name}-${viewport.width}x${viewport.height}`);
-    await s.expectWords("IT IS TWENTY TO EIGHT", 2);
+    await s.expectWords("IT IS TWENTY TO EIGHT");
     await s.close();
   }
 
@@ -78,7 +78,7 @@ try {
     });
     const dim = await s.page.$eval(".night", (el) => getComputedStyle(el).opacity);
     check(Math.abs(Number(dim) - 0.7) < 0.01, `night dim overlay opacity ${dim}, expected 0.7`);
-    await s.expectWords("IT IS TEN PAST ELEVEN", 2);
+    await s.expectWords("IT IS TEN PAST ELEVEN");
     await shot(s, "night-dim-1920x1080");
     await s.close();
   }
@@ -152,7 +152,7 @@ try {
     await s.page.clock.runFor(3 * 60_000 + 1_000); // across 19:45
     messages = await s.messages();
     check(messages.some((m) => m.type === "tick" && m.words === "IT IS A QUARTER TO EIGHT"), "wallpaper: no tick after the minute boundary");
-    await s.expectWords("IT IS A QUARTER TO EIGHT", 0);
+    await s.expectWords("IT IS A QUARTER TO EIGHT");
     const before = messages.length;
     await s.page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
     check((await s.messages()).length === before + 1, "wallpaper: visibilitychange did not tick");
@@ -245,11 +245,10 @@ async function open(label, { viewport, hash = "", host, webkit = false, time = E
       await context.close();
     },
   };
-  session.expectWords = (words, dots) =>
+  session.expectWords = (words) =>
     p.evaluate(measure).then((g) => {
       check(g.label === words, `${label}: board reads "${g.label}", expected "${words}"`);
       check(g.litText === words.replace(/ /g, ""), `${label}: lit letters "${g.litText}"`);
-      check(g.dotsOn === dots, `${label}: ${g.dotsOn} minute dots lit, expected ${dots}`);
     });
   return session;
 }
@@ -288,8 +287,8 @@ function measure() {
   // An open panel scales the board; rects are scaled, computed styles are not.
   const fontSize = parseFloat(getComputedStyle(letters).fontSize) * (rect.width / board.offsetWidth);
   const box = letters.getBoundingClientRect();
-  const cellW = box.width / 11;
-  const cellH = box.height / 10;
+  const cellW = box.width / 12;
+  const cellH = box.height / 11;
   const overflow = [];
   let litText = "";
   for (const cell of document.querySelectorAll(".cell")) {
@@ -313,7 +312,6 @@ function measure() {
   return {
     label: board.getAttribute("aria-label"),
     litText,
-    dotsOn: document.querySelectorAll(".dot.on").length,
     overflow,
     lit: stage.style.getPropertyValue("--lit"),
     weight: getComputedStyle(letters).fontWeight,

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import type { Settings } from "../settings/model";
-import { glowShadow, withAlpha } from "./color";
-import { GRID, WORDS } from "./core/layout/englishClassic";
+import { glowShadow } from "./color";
+import { GRID, WORDS } from "./core/layout/marqueeGrid";
 import { resolveActiveCells } from "./core/layout/resolveActiveCells";
 import type { CellId } from "./core/layout/types";
 import { computeLayout, fitTransform, type BoardLayout, type Rect } from "./layout";
@@ -9,14 +9,6 @@ import { drawHalo } from "./halo";
 import { frameAt } from "./time";
 
 const CELLS = GRID.flatMap((row, r) => row.split("").map((char, c) => ({ id: `${r}:${c}` as CellId, char })));
-
-// Minute dots light clockwise from the top-left corner.
-const CORNERS = [
-  [0, 0],
-  [1, 0],
-  [1, 1],
-  [0, 1],
-] as const;
 
 type ClockProps = {
   settings: Settings;
@@ -37,10 +29,6 @@ export function Clock({ settings, now, region }: ClockProps) {
     "--dim": dim,
     "--bg": bg,
     "--glow": glowShadow(litColor, settings.glow),
-    // Unlit dots get more ink than unlit letters: a dot is tiny, so at the letters' alpha it
-    // vanishes and one lit dot reads as a stray light instead of "one of four".
-    "--dot-dim": withAlpha(litColor, 0.2),
-    "--dot-glow": settings.glow > 0 && layout ? `0 0 ${layout.dotSize * 1.6}px ${withAlpha(litColor, 0.8 * settings.glow)}` : "none",
   } as CSSProperties;
 
   return (
@@ -106,19 +94,6 @@ function Board({ layout, settings, frame, lit, region }: BoardProps) {
               </span>
             ))}
           </div>
-          {settings.minuteDots &&
-            CORNERS.map(([cx, cy], i) => (
-              <span
-                key={i}
-                className={i < frame.dots ? "dot on" : "dot"}
-                style={{
-                  left: Math.round(cx ? layout.edge - inset / 2 : inset / 2),
-                  top: Math.round(cy ? layout.edge - inset / 2 : inset / 2),
-                  width: layout.dotSize,
-                  height: layout.dotSize,
-                }}
-              />
-            ))}
         </div>
       </div>
     </>

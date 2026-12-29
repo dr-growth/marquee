@@ -105,7 +105,6 @@ export const SECTIONS: readonly Section[] = [
   {
     title: "Time",
     controls: [
-      { id: "minuteDots", kind: "toggle", label: "Minute dots", get: (s) => s.minuteDots, set: (s, v) => ({ ...s, minuteDots: v }) },
       { id: "nightDim", kind: "toggle", label: "Night dim", get: (s) => s.nightDim.enabled, set: (s, v) => ({ ...s, nightDim: { ...s.nightDim, enabled: v } }) },
       ...nightRows(),
       { id: "burnInShift", kind: "toggle", label: "Burn-in shift", get: (s) => s.burnInShift, set: (s, v) => ({ ...s, burnInShift: v }) },

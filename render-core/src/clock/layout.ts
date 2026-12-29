@@ -1,7 +1,7 @@
 import type { Align, Settings } from "../settings/model";
 
-export const COLS = 11;
-export const ROWS = 10;
+export const COLS = 12;
+export const ROWS = 11;
 
 // Geist Mono, measured in Chromium at weights 300, 700 and 900: every glyph
 // advances 0.60 em, caps stand 0.71 em, ink stays inside the advance, and Q's
@@ -10,8 +10,8 @@ export const FONT = { advance: 0.6, cap: 0.71, line: 1 } as const;
 
 // Spacing adds to this minimum gap between neighbouring letters, in em.
 const BASE_GAP_EM = 0.3;
-// The four minute dots sit in this margin around the letters.
-const DOT_MARGIN = 0.06;
+// Clear space between the board edge and the letters, as a fraction of the edge.
+const BOARD_MARGIN = 0.06;
 
 export type Rect = { x: number; y: number; w: number; h: number };
 
@@ -23,7 +23,6 @@ export type BoardLayout = {
   cellW: number;
   cellH: number;
   fontSize: number;
-  dotSize: number;
 };
 
 // Horizontal position for each alignment. Left and right keep the same margin
@@ -42,7 +41,7 @@ export function computeLayout(
   const short = Math.min(width, height);
   const edge = Math.round(short * settings.scale);
   const margin = (short - edge) / 2;
-  const inset = edge * DOT_MARGIN;
+  const inset = edge * BOARD_MARGIN;
   const cellW = (edge - 2 * inset) / COLS;
   const cellH = (edge - 2 * inset) / ROWS;
   const gap = BASE_GAP_EM + settings.spacing;
@@ -55,7 +54,6 @@ export function computeLayout(
     cellW,
     cellH,
     fontSize,
-    dotSize: Math.max(2, fontSize * 0.16),
   };
 }
 
