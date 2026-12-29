@@ -15,7 +15,7 @@ Pre-release. Built and tested on macOS 26; signing and notarization are not set 
 |---|---|
 | Desktop wallpaper | The clock on every display, behind your icons, click-through. Survives lid open and close, display changes, sleep and lock. |
 | Screensaver | The same clock, with the same settings, when the Mac idles or locks. |
-| Browser | The same page, full screen on a tablet or a TV. |
+| Browser | The same page, full screen on a phone, a tablet or a TV. Add it to the home screen, open it once online, and it opens with no connection after that. |
 | Menu bar | Settings, per-display on and off, pause, launch at login, install the screensaver. |
 
 ## How it works

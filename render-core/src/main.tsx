@@ -28,9 +28,10 @@ function readStorage(): string | null {
   }
 }
 
-// The web deploy puts a manifest and icons beside index.html so a tablet can
-// add the clock to its home screen. They are linked only over http(s): the
-// single file must load cleanly from file://, a .app and a .saver too.
+// The web deploy puts a manifest, icons and an offline worker beside index.html
+// so a phone or tablet can add the clock to its home screen and open it with no
+// connection. They are used only over http(s): the single file must load
+// cleanly from file://, a .app and a .saver too.
 function linkWebApp(): void {
   if (!/^https?:$/.test(location.protocol)) return;
   for (const [rel, href] of [
@@ -42,4 +43,17 @@ function linkWebApp(): void {
     link.href = href!;
     document.head.appendChild(link);
   }
+  keepOffline();
+}
+
+// navigator.serviceWorker is missing on plain http and in some TV browsers, and
+// sw.js is missing when the file is hosted alone; the clock runs without either.
+function keepOffline(): void {
+  navigator.serviceWorker?.register("sw.js").catch(() => undefined);
+  // Asks the browser not to clear the saved copy when space runs low. Only for
+  // an installed app: Firefox shows a prompt for this in a normal tab.
+  const installed =
+    (navigator as Navigator & { standalone?: boolean }).standalone === true ||
+    matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches;
+  if (installed) navigator.storage?.persist?.().catch(() => undefined);
 }
