@@ -16,6 +16,9 @@ import {
   type ToggleControl,
 } from "./controls";
 
+// about.html ships beside the page on the web deploy only (pwa/).
+const onWeb = location.protocol.startsWith("http");
+
 type PanelProps = {
   settings: Settings;
   onChange: (settings: Settings) => void;
@@ -50,6 +53,10 @@ export const Panel = forwardRef<HTMLElement | null, PanelProps>(function Panel(
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     const key = navKey(event.nativeEvent);
     if (!key) return;
+    if (key === "enter" && event.target instanceof HTMLAnchorElement) {
+      event.stopPropagation(); // the page-wide key handler would cancel the link
+      return;
+    }
     if (key === "back") {
       if (!onClose) return;
       event.preventDefault();
@@ -109,6 +116,11 @@ export const Panel = forwardRef<HTMLElement | null, PanelProps>(function Panel(
             ))}
         </section>
       ))}
+      {onWeb && !docked && (
+        <a className="about-link" href="about.html">
+          Why I built this
+        </a>
+      )}
     </aside>
   );
 });
