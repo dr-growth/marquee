@@ -19,7 +19,8 @@ marquee/
 ## Requirements
 
 macOS 14 or later, the Swift 6 toolchain (Command Line Tools are enough, no Xcode), and `bun` to
-build the page. Builds are arm64 only.
+build the page. A plain build is for your Mac only; `MARQUEE_UNIVERSAL=1` covers Apple silicon
+and Intel.
 
 ## Build, test, install
 
@@ -49,6 +50,27 @@ swift probe/saver-harness.swift build/Marquee.saver /tmp/saver.png
 It loads the bundle the way legacyScreenSaver does, starts it in a small window, broadcasts
 `com.apple.screensaver.willstop`, and checks that every instance tears down. It cannot reproduce
 the sandbox, so the real screensaver still needs the checklist below.
+
+## Release
+
+```bash
+export MARQUEE_IDENTITY="Developer ID Application: Your Name (TEAMID)"
+export MARQUEE_NOTARY_PROFILE=marquee
+scripts/release.sh      # build/Marquee-<version>.dmg, signed, notarized, stapled
+```
+
+This needs a paid Apple Developer account and two things set up once on the Mac that releases:
+
+1. A Developer ID Application certificate in the login keychain. `security find-identity -v -p codesigning`
+   prints its full name.
+2. Notary credentials: `xcrun notarytool store-credentials marquee`, which asks for an Apple ID, the
+   team ID and an app-specific password, and keeps them in the keychain.
+
+Set the version in both files in `Marquee/Support/` first. Release only from a commit that passed
+the hardware checklist below.
+
+A customer reporting a bug can use Copy Problem Report in the Marquee menu. It puts versions,
+displays and the app's log on the clipboard, and sends nothing.
 
 ## How the wallpaper stays up
 

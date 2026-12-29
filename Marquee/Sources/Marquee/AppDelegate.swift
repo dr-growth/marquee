@@ -105,6 +105,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(ActionItem("Re-sync Displays") { [weak self] in
             self?.wallpapers.requestReconcile("menu: re-sync displays")
         })
+        menu.addItem(ActionItem("Copy Problem Report") { [weak self] in
+            guard let self else { return }
+            ProblemReport.copyToClipboard(paused: self.store.paused, displaysOff: self.store.disabled.count)
+        })
         menu.addItem(ActionItem("Quit Marquee", key: "q") { NSApp.terminate(nil) })
     }
 
